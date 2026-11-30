@@ -13,12 +13,22 @@ public struct DayEvent: Equatable, Identifiable, Sendable {
     public var colorHex: String
     public var place: String?
     public var notes: String?
+    /// The event's own link field, when it has one.
+    public var link: String?
+    /// The name the Mac's calendars know the event by; nil for invented ones.
+    public var sourceID: String?
+    /// True for an event that comes again (every week, every year …).
+    public var repeats: Bool
+    /// False for birthdays, holidays, subscribed calendars and other people's invitations.
+    public var canChange: Bool
 
     public init(id: String, title: String, start: Date, end: Date, allDay: Bool = false, calendarID: String = "",
-                calendarName: String = "", colorHex: String = "#2F6FDE", place: String? = nil, notes: String? = nil) {
+                calendarName: String = "", colorHex: String = "#2F6FDE", place: String? = nil, notes: String? = nil,
+                link: String? = nil, sourceID: String? = nil, repeats: Bool = false, canChange: Bool = true) {
         self.id = id; self.title = title; self.start = start; self.end = end; self.allDay = allDay
         self.calendarID = calendarID; self.calendarName = calendarName; self.colorHex = colorHex
         self.place = place; self.notes = notes
+        self.link = link; self.sourceID = sourceID; self.repeats = repeats; self.canChange = canChange
     }
 }
 

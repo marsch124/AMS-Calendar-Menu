@@ -47,11 +47,14 @@ extension NSColor {
 /// The main button of a screen: always in full colour, never grey — also when the window is not in front.
 struct MainButtonStyle: ButtonStyle {
     var color: Color
+    /// Less room left and right, for three buttons side by side in the panel.
+    var compact = false
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.body.weight(.semibold))
+            .lineLimit(1)
             .foregroundStyle(.white)
-            .padding(.horizontal, 12)
+            .padding(.horizontal, compact ? 5 : 12)
             .padding(.vertical, 5)
             .background(RoundedRectangle(cornerRadius: 7).fill(color))
             .opacity(configuration.isPressed ? 0.75 : 1)
@@ -62,14 +65,31 @@ struct MainButtonStyle: ButtonStyle {
 /// A quieter button beside the main one: the part's colour as words on a pale tint.
 struct SideButtonStyle: ButtonStyle {
     var color: Color
+    var compact = false
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.body.weight(.medium))
+            .lineLimit(1)
             .foregroundStyle(color)
-            .padding(.horizontal, 12)
+            .padding(.horizontal, compact ? 5 : 12)
             .padding(.vertical, 5)
             .background(RoundedRectangle(cornerRadius: 7).fill(color.opacity(0.14)))
             .opacity(configuration.isPressed ? 0.75 : 1)
             .contentShape(Rectangle())
+    }
+}
+
+/// A small full-colour button with one word, on a row of the list ("Join").
+struct PillButtonStyle: ButtonStyle {
+    var color: Color
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(.white)
+            .padding(.horizontal, 7)
+            .padding(.vertical, 2)
+            .background(Capsule().fill(color))
+            .opacity(configuration.isPressed ? 0.75 : 1)
+            .contentShape(Capsule())
     }
 }

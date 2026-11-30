@@ -45,6 +45,7 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
             UserDefaults.standard.set(BarPlace.home, forKey: Self.placeKey)
         }
         makeItem()
+        model.onPanelKey = { [weak self] in self?.toggle() }
         let timer = Timer(timeInterval: 5, repeats: true) { [weak self] _ in self?.keepInSight() }
         timer.tolerance = 1
         RunLoop.main.add(timer, forMode: .common)
@@ -193,6 +194,7 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
             return
         }
         model.refresh()
+        model.panelOpened()
         previousApp = NSWorkspace.shared.frontmostApplication
         // The add line wants the keyboard, so the app comes forward while the panel is open.
         NSApp.activate(ignoringOtherApps: true)

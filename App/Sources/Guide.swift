@@ -19,8 +19,8 @@ struct Release: Identifiable {
 enum SignKind {
     case barCalendar, barCountdown, barTime, barDate
     case todayCircle, pickedRing, redNumber, greyNumber, dots, weekNumber
-    case colourBar, paleRow, inMinutes, greenLine
-    case headingToday, headingTomorrow, buttonFull
+    case colourBar, paleRow, inMinutes, greenLine, joinPill
+    case headingToday, headingTomorrow, dayCard, buttonFull
 }
 
 struct GuideSign: Identifiable {
@@ -43,11 +43,12 @@ enum Guide {
         ]),
         GuidePart(id: "panel", title: "The panel", picture: "guide-panel", lines: [
             "1 Type a line and press Add to put a new event in your calendar.",
-            "2 The month: use < and > to move, and Today to come back.",
-            "3 The pale blue column at the left is the week number.",
-            "4 The list of today, with the time in front of each name.",
-            "5 The list of tomorrow, below it.",
-            "6 Settings are at the bottom left, the version at the bottom right."
+            "2 Today stands on a soft orange card, with the time in front of each name.",
+            "3 The list of tomorrow, below it.",
+            "4 The month: use < and > to move, and Today to come back.",
+            "5 The pale blue column at the left is the week number.",
+            "6 Settings are at the bottom left, the version at the bottom right.",
+            "Press Control + Option + C in any app to open the panel with the cursor in the add line."
         ]),
         GuidePart(id: "add", title: "Adding an event", picture: "guide-add", lines: [
             "Type one line, for example \"Lunch Fri 12\".",
@@ -60,20 +61,33 @@ enum Guide {
         GuidePart(id: "details", title: "An event's details", picture: "guide-details", lines: [
             "Click a row to open its details right there.",
             "You see the day and time, the calendar, the place and the first lines of the notes.",
-            "\"Show day in Fantastical\" opens Fantastical on that day.",
-            "Changing or deleting an event is done in Fantastical.",
+            "\"Change\" opens the page to change the event.",
+            "\"Delete\" asks first, then deletes the event from your calendar for good.",
+            "\"Fantastical\" opens Fantastical on that day.",
+            "A video call shows one more line, for example \"Zoom call\".",
             "Click the row again to close the details."
+        ]),
+        GuidePart(id: "change", title: "Changing an event", picture: "guide-change", lines: [
+            "On the page you can change the name, the times, the calendar, the place and the notes.",
+            "When you move the start, the end moves along, so the event keeps its length.",
+            "Cancel or Escape throws your changes away; Save or Return keeps them.",
+            "For an event that repeats, you choose \"Only this one\" or \"This and all later ones\".",
+            "Deleting an event that repeats asks the same.",
+            "A green line then tells what was changed or deleted.",
+            "The change goes into your Mac's calendars, so all your devices see it."
         ]),
         GuidePart(id: "settings", title: "Settings", picture: "guide-settings", lines: [
             "Tick the calendars you want to see; unticked ones are hidden everywhere.",
             "\"New events go into\" is the calendar that Add uses.",
             "\"Open at login\" starts the app when your Mac starts.",
+            "\"Key to open the panel\" shows the keys; \"Change…\" lets you press new ones, \"No key\" switches it off.",
             "Done closes the window; so does Escape."
         ]),
         GuidePart(id: "limits", title: "Good to know", picture: nil, lines: [
             "The app shows what the calendars on your Mac hold, nothing more.",
             "A calendar that lives only in Fantastical is not seen.",
-            "It cannot change or delete events.",
+            "Birthdays, holidays and invitations from other people cannot be changed here.",
+            "A small \"Join\" button on a row opens the video call of that event.",
             "It has no alerts of its own; your calendar's alerts keep working.",
             "The Fantastical button needs Fantastical to be installed."
         ])
@@ -93,13 +107,44 @@ enum Guide {
         GuideSign(kind: .colourBar, name: "Thin coloured bar", meaning: "The calendar the event belongs to"),
         GuideSign(kind: .paleRow, name: "Pale row", meaning: "The event is over"),
         GuideSign(kind: .inMinutes, name: "Orange \"in 40 min\"", meaning: "The next event, in its last hour"),
-        GuideSign(kind: .greenLine, name: "Green line", meaning: "What will be saved, or what was just added"),
-        GuideSign(kind: .headingToday, name: "Orange heading", meaning: "The list of today"),
-        GuideSign(kind: .headingTomorrow, name: "Purple heading", meaning: "The list of tomorrow or of another day"),
+        GuideSign(kind: .greenLine, name: "Green line", meaning: "What will be saved, or what was just added, changed or deleted"),
+        GuideSign(kind: .joinPill, name: "Small \"Join\" button on a row", meaning: "The event has a video call link; a click opens the call"),
+        GuideSign(kind: .headingToday, name: "Orange word \"Today\"", meaning: "The list of today"),
+        GuideSign(kind: .headingTomorrow, name: "Purple word, e.g. \"Tomorrow\"", meaning: "The list of tomorrow or of another day"),
+        GuideSign(kind: .dayCard, name: "Soft card with a thin line", meaning: "The first day of the list: today in orange, a day you picked in purple"),
         GuideSign(kind: .buttonFull, name: "Button in full colour", meaning: "The main button of the screen")
     ]
 
     static let whatsNew: [Release] = [
+        Release(version: "0.2", date: "30 Nov 2026", items: [
+            "New: press Control + Option + C (⌃⌥C) in any app and the panel opens with the cursor already in the add line, so \"Lunch Fri 12\" and Return work without the mouse. Before, the panel opened only with a click on the small calendar in the menu bar.",
+            "New: press the same keys again to close the panel; Escape closes it too.",
+            "New: the bottom line of the panel now says \"Opens with ⌃⌥C\", between \"Settings…\" and the version.",
+            "New: Settings has a block \"Key to open the panel\". It shows the keys. \"Change…\" lets you press new keys, then Cancel or Save (Escape is Cancel). \"No key\" switches the key off.",
+            "New: the keys must hold at least one of Control, Option or Command. If the Mac refuses them because they are already taken, a line says \"The Mac did not take these keys. Try others.\" and the old keys stay.",
+            "Changed: the open details of an event had one button, \"Show day in Fantastical\", and changing or deleting was only possible in Fantastical. Now there are three buttons side by side, all the same size: \"Change\" in full colour, \"Delete\", and \"Fantastical\".",
+            "Changed: the Fantastical button opens Fantastical on that day, as before; it now says only \"Fantastical\", and on a Mac without Fantastical it reads \"Calendar\".",
+            "New: \"Change\" turns the panel into a page \"Change event\" with Name, All day, Starts, Ends, Calendar, Place and Notes, and Cancel and Save at the bottom. Escape is Cancel; Return in the name is Save.",
+            "New: moving Starts moves Ends along, so the event keeps its length.",
+            "New: Save is refused with a short line when the name is empty (\"Give the event a name.\") or when the event ends before it starts (\"It ends before it starts.\").",
+            "New: for an event that repeats, the page has one more choice, \"Change\": \"Only this one\" (already chosen) or \"This and all later ones\".",
+            "New: \"Delete\" asks first, right in the details: \"Delete \"Dentist\" from your calendar? It cannot be brought back.\" with Cancel and Delete. For an event that repeats there are three buttons, one below the other: \"Only this one\", \"This and all later ones\" and Cancel.",
+            "New: after a change or a delete, the green line under the add line says what happened, for example \"Changed: Dentist · Mon 30 Nov · 15:00\" or \"Deleted: Dentist\".",
+            "New: changes go into the Mac's calendars and so to all your devices, exactly as if you had made them in Fantastical.",
+            "New: events in calendars nobody can write to (birthdays, holidays, subscribed calendars) and invitations sent by someone else have no Change and no Delete. Their details say \"This event cannot be changed here.\" and keep the Fantastical button.",
+            "New: an event with a video call link shows a small full-colour \"Join\" button at the right end of its row, in the list of today and tomorrow, until the event is over. One click opens the call, in its own app or in the browser. Before, the link was only visible as text in the notes.",
+            "New: the link is found in the event's link field, its place or its notes. Known services: Zoom, Microsoft Teams, Google Meet, FaceTime, Webex, Whereby, GoTo, Jitsi, Skype, Amazon Chime and BlueJeans.",
+            "New: the open details show one more line with a small camera, for example \"Zoom call\".",
+            "New: the guide has a part \"Changing an event\", and the signs list has the small \"Join\" button; the green line's meaning now also covers changed and deleted.",
+            "Changed: the guide part \"Good to know\" no longer says that the app cannot change or delete events.",
+            "Changed: the order of the panel. Before: add line, month, today, tomorrow. Now: add line, today, tomorrow, month. So today is the first thing you see.",
+            "Changed: today stands on a soft orange card with a thin line round it, and the word \"Today\" is larger and thin, with the date quietly beside it. Before, it was a bold orange heading with no card. A day you pick in the month gets the same card in purple.",
+            "Changed: thinner type everywhere in the panel. The month name, the day numbers, the week numbers, \"Today\" and the arrows were bold or semi-bold and are now regular or light.",
+            "Changed: thinner lines. The coloured bar in front of each event is 2.5 points wide (before 4), the dots under the days are 3 points (before 4), the ring round a picked day is 1 point (before 1.5), and each week of the month is 26 points tall (before 29).",
+            "Changed: \"Settings…\" at the bottom of the panel is now as small as the version beside it.",
+            "Changed: the numbers 1 to 6 on the guide's picture of the panel follow the new order.",
+            "Nothing else changed: the menu bar item, the add line, the Swedish red days and all colours are the same as in 0.1."
+        ]),
         Release(version: "0.1.1", date: "30 Nov 2026", items: [
             "Changed: the app icon now has three small dots in its top bar, on purpose not in a line and not the same size; before, the top bar of the little calendar was empty, and now three dots sit between the two rings and the top bar is a little taller.",
             "Nothing else changed: the menu bar item, the panel, Settings and all marks and colours are the same as in 0.1."

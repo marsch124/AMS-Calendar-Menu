@@ -34,6 +34,22 @@ final class AppModel: ObservableObject {
     /// "Added: Lunch · Fri 4 Dec · 12:00" after a save.
     @Published private(set) var addedNote: String?
     @Published private(set) var addProblem: String?
+    /// The "Change event" page while it is open, and the event it changes.
+    @Published var edit: EventEdit?
+    @Published private(set) var editEvent: DayEvent?
+    /// For an event that repeats: this one and all later ones.
+    @Published var editLater = false
+    @Published private(set) var editProblem: String?
+    /// The row that is asking "Delete …?".
+    @Published var deleteAskID: String?
+    /// Goes up each time the panel opens, so the add line takes the keyboard again.
+    @Published private(set) var opened = 0
+    /// The keys that open the panel from anywhere; nil = no key.
+    @Published private(set) var panelKey: KeyCombo?
+    /// True when the Mac refused the keys.
+    @Published private(set) var panelKeyRefused = false
+    /// What the key does; set by the menu bar item.
+    var onPanelKey: (() -> Void)?
 
     let calendar = Clock.calendar()
     /// True in pictures and screen tests: invented events, a fixed clock, nothing read from or written to the Mac.
@@ -43,7 +59,7 @@ final class AppModel: ObservableObject {
     private var minuteTimer: Timer?
     private var watchers: [NSObjectProtocol] = []
     private let defaults = UserDefaults.standard
-    private static let hiddenKey = "hiddenCalendarIDs", usualKey = "usualCalendarID"
+    private static let hiddenKey = "hiddenCalendarIDs", usualKey = "usualCalendarID", panelKeyKey = "panelKey"
 
     init(sample: Bool = false) {
         self.sample = sample
@@ -58,10 +74,18 @@ final class AppModel: ObservableObject {
             calendars = Sample.calendars
             usualCalendarID = Sample.calendars.first?.id
             events = Sample.events
+            panelKey = .standard
             return
         }
         let store = CalendarStore()
         self.store = store
+        if let data = defaults.data(forKey: Self.panelKeyKey) {
+            // Saved empty = "No key".
+            panelKey = try? JSONDecoder().decode(KeyCombo.self, from: data)
+        } else {
+            panelKey = .standard
+        }
+        registerPanelKey()
         store.onChange = { [weak self] in self?.refresh() }
         openAtLogin = SMAppService.mainApp.status == .enabled
         refresh()
@@ -200,6 +224,110 @@ final class AppModel: ObservableObject {
         }
     }
 
+    // MARK: Changing and deleting
+
+    func isAddable(_ calendarID: String) -> Bool { addableCalendars.contains { $0.id == calendarID } }
+
+    func startChange(_ event: DayEvent) {
+        guard event.canChange else { return }
+        deleteAskID = nil
+        editProblem = nil
+        editLater = false
+        editEvent = event
+        edit = EventEdit(from: event)
+    }
+
+    func cancelChange() {
+        edit = nil
+        editEvent = nil
+        editProblem = nil
+    }
+
+    func saveChange() {
+        guard let edit, let event = editEvent else { return }
+        if let problem = edit.problem(calendar: calendar) { editProblem = problem; return }
+        do {
+            if sample {
+                let times = edit.times(calendar: calendar)
+                if let index = events.firstIndex(where: { $0.id == event.id }) {
+                    events[index].title = edit.title
+                    events[index].start = times.start
+                    events[index].end = times.end
+                    events[index].allDay = edit.allDay
+                    events[index].place = edit.place.isEmpty ? nil : edit.place
+                    events[index].notes = edit.notes.isEmpty ? nil : edit.notes
+                }
+            } else {
+                try store?.change(event, to: edit, later: editLater && event.repeats, calendar: calendar)
+            }
+            let times = edit.times(calendar: calendar)
+            let when = edit.allDay ? Clock.dayLong(times.start, calendar) : Clock.dayLong(times.start, calendar) + " \u{00B7} " + Clock.time(times.start, calendar)
+            cancelChange()
+            openEventID = nil
+            addedNote = "Changed: \(edit.title.trimmingCharacters(in: .whitespacesAndNewlines)) \u{00B7} \(when)"
+            refresh()
+        } catch {
+            editProblem = "Not saved: " + error.localizedDescription
+        }
+    }
+
+    func delete(_ event: DayEvent, later: Bool) {
+        do {
+            if sample { events.removeAll { $0.id == event.id } } else { try store?.delete(event, later: later && event.repeats) }
+            deleteAskID = nil
+            openEventID = nil
+            addProblem = nil
+            addedNote = "Deleted: \(event.title)"
+            refresh()
+        } catch {
+            deleteAskID = nil
+            addedNote = nil
+            addProblem = "Not deleted: " + error.localizedDescription
+        }
+    }
+
+    /// Opens an event's video call.
+    func join(_ event: DayEvent) {
+        guard let link = Join.link(event), !sample else { return }
+        NSWorkspace.shared.open(link.url)
+    }
+
+    // MARK: The panel opens
+
+    /// Called each time the panel opens: a clean start, the keyboard in the add line.
+    func panelOpened() {
+        cancelChange()
+        deleteAskID = nil
+        opened += 1
+    }
+
+    // MARK: The key that opens the panel
+
+    func setPanelKey(_ combo: KeyCombo?) {
+        let before = panelKey
+        panelKey = combo
+        registerPanelKey()
+        if panelKeyRefused, combo != nil {
+            // The Mac did not take the new keys: the old ones stay.
+            panelKey = before
+            registerPanelKey()
+            panelKeyRefused = true
+            return
+        }
+        defaults.set(combo.flatMap { try? JSONEncoder().encode($0) } ?? Data(), forKey: Self.panelKeyKey)
+    }
+
+    /// While new keys are being pressed in Settings, the old ones stand down.
+    func pausePanelKey(_ pause: Bool) {
+        guard !sample else { return }
+        if pause { HotKey.shared.set(nil) {} } else { registerPanelKey() }
+    }
+
+    private func registerPanelKey() {
+        guard !sample else { return }
+        panelKeyRefused = !HotKey.shared.set(panelKey) { [weak self] in self?.onPanelKey?() }
+    }
+
     // MARK: Settings
 
     func isShown(_ calendarID: String) -> Bool { !hidden.contains(calendarID) }
@@ -247,13 +375,12 @@ final class AppModel: ObservableObject {
         }
     }
 
-    /// "Show day in Fantastical", or "Open Calendar" when Fantastical is not on this Mac.
-    var calendarAppButton: String {
-        if let url = URL(string: "x-fantastical://date/2026-01-01"), NSWorkspace.shared.urlForApplication(toOpen: url) != nil {
-            return "Show day in Fantastical"
-        }
-        return "Open Calendar"
+    var hasFantastical: Bool {
+        URL(string: "x-fantastical://date/2026-01-01").map { NSWorkspace.shared.urlForApplication(toOpen: $0) != nil } ?? false
     }
+
+    /// The button that shows an event's day in the calendar app: "Fantastical", or "Calendar" when Fantastical is not on this Mac.
+    var calendarAppButton: String { sample || hasFantastical ? "Fantastical" : "Calendar" }
 
     func quit() { NSApp.terminate(nil) }
 
@@ -263,9 +390,11 @@ final class AppModel: ObservableObject {
     func pretendNoAccess() { access = .notAsked }
 
     /// Puts the sample panel into a state worth a picture.
-    func stage(addText: String? = nil, openEvent: String? = nil) {
+    func stage(addText: String? = nil, openEvent: String? = nil, changeEvent: String? = nil, deleteEvent: String? = nil) {
         if let addText { self.addText = addText }
         if let openEvent { openEventID = events.first { $0.title == openEvent }?.id }
+        if let changeEvent, let event = events.first(where: { $0.title == changeEvent }) { startChange(event) }
+        if let deleteEvent, let event = events.first(where: { $0.title == deleteEvent }) { openEventID = event.id; deleteAskID = event.id }
     }
 }
 
@@ -285,16 +414,17 @@ enum Sample {
         CalendarInfo(id: "birthdays", name: "Birthdays", account: "Other", colorHex: "#8E8E93", canAdd: false),
     ]
 
-    private static func event(_ title: String, _ start: Date, minutes: Int = 60, _ cal: Int, place: String? = nil, notes: String? = nil, allDay: Bool = false) -> DayEvent {
+    private static func event(_ title: String, _ start: Date, minutes: Int = 60, _ cal: Int, place: String? = nil, notes: String? = nil, allDay: Bool = false, link: String? = nil) -> DayEvent {
         let c = calendars[cal]
         return DayEvent(id: title + String(Int(start.timeIntervalSince1970)), title: title, start: start, end: start.addingTimeInterval(Double(minutes) * 60),
-                        allDay: allDay, calendarID: c.id, calendarName: c.name, colorHex: c.colorHex, place: place, notes: notes)
+                        allDay: allDay, calendarID: c.id, calendarName: c.name, colorHex: c.colorHex, place: place, notes: notes, link: link)
     }
 
     static let events: [DayEvent] = [
         event("Call the bank", at(30, 11, 9), minutes: 30, 0),
         event("Dentist", at(30, 11, 14, 30), 1, place: "Tooth House, Garden Street 4", notes: "Yearly check. Bring the card."),
-        event("Padel with Jonas", at(30, 11, 17), minutes: 90, 2, place: "Court 3"),
+        event("Call with Petra", at(30, 11, 16), minutes: 30, 0, link: "https://zoom.us/j/5550001111"),
+        event("Padel with Jonas", at(30, 11, 17, 30), minutes: 90, 2, place: "Court 3"),
         event("Dinner at Elsa's", at(30, 11, 19, 30), minutes: 150, 0),
         event("Car service", at(1, 12, 8), 3),
         event("Hairdresser", at(1, 12, 11), minutes: 45, 1),

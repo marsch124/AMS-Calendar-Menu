@@ -3,7 +3,7 @@ import EventKit
 import CalendarMenuCore
 
 /// The Mac's calendars, through Apple's EventKit. The only file that touches them.
-/// It reads events, lists calendars and adds one event; it never changes or deletes anything.
+/// It reads events, lists calendars, adds an event, and changes or deletes the one event the person points at.
 final class CalendarStore {
     private let store = EKEventStore()
     /// Called on the main thread whenever anything in the calendars changed.
@@ -58,8 +58,43 @@ final class CalendarStore {
                      calendarID: event.calendar.calendarIdentifier, calendarName: event.calendar.title,
                      colorHex: event.calendar.color.hexString,
                      place: event.location?.isEmpty == false ? event.location : nil,
-                     notes: event.notes?.isEmpty == false ? event.notes : nil)
+                     notes: event.notes?.isEmpty == false ? event.notes : nil,
+                     link: event.url?.absoluteString,
+                     sourceID: event.eventIdentifier,
+                     repeats: event.hasRecurrenceRules || event.isDetached,
+                     canChange: event.calendar.allowsContentModifications && (!event.hasAttendees || event.organizer?.isCurrentUser == true))
         }
+    }
+
+    /// The Mac's own copy of one shown event — for one that repeats, the very day that was clicked.
+    private func find(_ shown: DayEvent) -> EKEvent? {
+        guard let sourceID = shown.sourceID, let calendar = store.calendar(withIdentifier: shown.calendarID) else { return nil }
+        let predicate = store.predicateForEvents(withStart: shown.start.addingTimeInterval(-1), end: shown.end.addingTimeInterval(1), calendars: [calendar])
+        return store.events(matching: predicate).first { $0.eventIdentifier == sourceID && abs($0.startDate.timeIntervalSince(shown.start)) < 1 }
+    }
+
+    private func gone() -> NSError {
+        NSError(domain: "AMSCalendarMenu", code: 2, userInfo: [NSLocalizedDescriptionKey: "That event is not in the calendar any more."])
+    }
+
+    /// Saves a changed event. `later` = for one that repeats: this one and all later ones.
+    func change(_ shown: DayEvent, to edit: EventEdit, later: Bool, calendar: Calendar) throws {
+        guard let event = find(shown) else { throw gone() }
+        let times = edit.times(calendar: calendar)
+        event.title = edit.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        event.isAllDay = edit.allDay
+        event.startDate = times.start
+        event.endDate = times.end
+        event.location = edit.place.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : edit.place
+        event.notes = edit.notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : edit.notes
+        if edit.calendarID != shown.calendarID, let target = store.calendar(withIdentifier: edit.calendarID) { event.calendar = target }
+        try store.save(event, span: later ? .futureEvents : .thisEvent, commit: true)
+    }
+
+    /// Deletes an event for good. `later` = for one that repeats: this one and all later ones.
+    func delete(_ shown: DayEvent, later: Bool) throws {
+        guard let event = find(shown) else { throw gone() }
+        try store.remove(event, span: later ? .futureEvents : .thisEvent, commit: true)
     }
 
     /// Saves one new event. Throws with the Mac's own words when the calendar refuses it.

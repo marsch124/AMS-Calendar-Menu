@@ -64,6 +64,7 @@ struct SettingsView: View {
         HStack(spacing: 8) {
             Text("Version \(AppModel.version)")
                 .font(.caption).foregroundStyle(.secondary)
+                .lineLimit(1).fixedSize()
                 .accessibilityIdentifier("settingsVersion")
             Spacer()
             // Side by side, so the two buttons are the same width and height.
@@ -94,6 +95,8 @@ struct SettingsView: View {
                 .frame(maxWidth: 300, alignment: .leading)
                 .disabled(model.access != .allowed)
                 .accessibilityIdentifier("settingsUsualCalendar")
+                heading("Key to open the panel")
+                KeyRow(model: model)
                 heading("Open at login")
                 Toggle("Open AMS Calendar Menu when I log in", isOn: Binding(get: { model.openAtLogin }, set: { model.setOpenAtLogin($0) }))
                     .toggleStyle(.switch)
@@ -233,7 +236,7 @@ private struct SignSample: View {
                 .frame(width: 22, height: 22).background(Circle().fill(Look.month))
         case .pickedRing:
             Text("2").font(.caption).foregroundStyle(.primary)
-                .frame(width: 22, height: 22).overlay(Circle().stroke(Look.month, lineWidth: 1.5))
+                .frame(width: 22, height: 22).overlay(Circle().stroke(Look.month, lineWidth: 1))
         case .redNumber: Text("25").font(.caption).foregroundStyle(Look.redDay)
         case .greyNumber: Text("29").font(.caption).foregroundStyle(.secondary)
         case .dots:
@@ -245,14 +248,117 @@ private struct SignSample: View {
         case .weekNumber:
             Text("49").font(.caption).foregroundStyle(Look.month)
                 .frame(width: 26, height: 20).background(RoundedRectangle(cornerRadius: 4).fill(Look.month.opacity(0.15)))
-        case .colourBar: RoundedRectangle(cornerRadius: 2).fill(Look.add).frame(width: 4, height: 16)
+        case .colourBar: RoundedRectangle(cornerRadius: 2).fill(Look.add).frame(width: 2.5, height: 14)
         case .paleRow: Text("Lunch").font(.caption).foregroundStyle(.primary.opacity(0.35))
         case .inMinutes: Text("in 40 min").font(.caption).foregroundStyle(Look.today)
         case .greenLine: Text("Lunch · 12:00").font(.caption).foregroundStyle(Look.add)
-        case .headingToday: Text("Today").font(.caption.weight(.semibold)).foregroundStyle(Look.today)
-        case .headingTomorrow: Text("Tomorrow").font(.caption.weight(.semibold)).foregroundStyle(Look.tomorrow)
+        case .headingToday: Text("Today").font(.callout.weight(.light)).foregroundStyle(Look.today)
+        case .headingTomorrow: Text("Tomorrow").font(.caption.weight(.medium)).foregroundStyle(Look.tomorrow)
+        case .dayCard:
+            RoundedRectangle(cornerRadius: 6).fill(Look.today.opacity(0.08))
+                .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Look.today.opacity(0.35), lineWidth: 0.5))
+                .frame(width: 44, height: 20)
+        case .joinPill: Text("Join").font(.caption.weight(.semibold)).foregroundStyle(.white)
+                .padding(.horizontal, 7).padding(.vertical, 2).background(Capsule().fill(Look.today))
         case .buttonFull:
             Capsule().fill(Look.add).frame(width: 34, height: 14)
         }
+    }
+}
+
+/// The keys that open the panel from anywhere: "Change…", press the new keys, then Cancel or Save.
+private struct KeyRow: View {
+    @ObservedObject var model: AppModel
+    @State private var recording = false
+    @State private var proposed: KeyCombo?
+    @State private var hint: String?
+    @State private var monitor: Any?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if let proposed {
+                HStack(spacing: 8) {
+                    Text("New: \(proposed.label)").font(.body.weight(.semibold))
+                    Spacer(minLength: 0)
+                    Button { stop() } label: { Text("Cancel").frame(width: 70) }
+                        .buttonStyle(SideButtonStyle(color: Look.settings))
+                        .accessibilityIdentifier("keyCancel")
+                    Button { save(proposed) } label: { Text("Save").frame(width: 70) }
+                        .buttonStyle(MainButtonStyle(color: Look.settings))
+                        .accessibilityIdentifier("keySave")
+                }
+            } else if recording {
+                HStack(spacing: 8) {
+                    Text("Press the new keys now.")
+                    Spacer(minLength: 0)
+                    Button { stop() } label: { Text("Cancel").frame(width: 70) }
+                        .buttonStyle(SideButtonStyle(color: Look.settings))
+                        .accessibilityIdentifier("keyCancel")
+                }
+            } else {
+                HStack(spacing: 8) {
+                    Text(model.panelKey?.label ?? "No key")
+                        .font(.body.weight(.semibold))
+                        .padding(.horizontal, 8).padding(.vertical, 3)
+                        .background(RoundedRectangle(cornerRadius: 6).fill(Look.settings.opacity(0.14)))
+                        .accessibilityIdentifier("keyNow")
+                    Text(model.panelKey == nil ? "No key opens the panel." : "opens the panel from any app.")
+                        .foregroundStyle(.secondary)
+                    Spacer(minLength: 0)
+                    Button { start() } label: { Text("Change\u{2026}").frame(width: 70) }
+                        .buttonStyle(MainButtonStyle(color: Look.settings))
+                        .accessibilityIdentifier("keyChange")
+                    if model.panelKey != nil {
+                        Button { hint = nil; model.setPanelKey(nil) } label: { Text("No key").frame(width: 70) }
+                            .buttonStyle(SideButtonStyle(color: Look.settings))
+                            .accessibilityIdentifier("keyNone")
+                    }
+                }
+            }
+            if let hint {
+                Text(hint).font(.callout).foregroundStyle(.secondary).accessibilityIdentifier("keyHint")
+            } else if model.panelKeyRefused {
+                Text("The Mac did not take these keys. Try others.").font(.callout).foregroundStyle(.secondary).accessibilityIdentifier("keyRefused")
+            }
+        }
+        .onDisappear { stop() }
+    }
+
+    private func start() {
+        hint = nil
+        recording = true
+        model.pausePanelKey(true)
+        monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            // Only key presses in the Settings window count; typing anywhere else goes on as usual.
+            guard event.window?.styleMask.contains(.titled) == true else { return event }
+            guard let combo = HotKey.combo(from: event) else { stop(); return nil }   // Escape
+            if combo.isUsable {
+                endListening()
+                proposed = combo
+            } else {
+                hint = "Hold Control, Option or Command with the key, so ordinary typing never opens the panel."
+            }
+            return nil
+        }
+    }
+
+    private func endListening() {
+        if let monitor { NSEvent.removeMonitor(monitor) }
+        monitor = nil
+    }
+
+    private func stop() {
+        endListening()
+        if recording || proposed != nil { model.pausePanelKey(false) }
+        recording = false
+        proposed = nil
+    }
+
+    private func save(_ combo: KeyCombo) {
+        endListening()
+        recording = false
+        proposed = nil
+        hint = nil
+        model.setPanelKey(combo)
     }
 }

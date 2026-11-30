@@ -1,0 +1,9 @@
+AMS Calendar Menu 0.2 adds a key to open the panel, Change and Delete for events, a Join button, and a new look: today first on a card, thin type.
+Look at the panel by day and by night: today on its card at the top, tomorrow below, the month at the bottom.
+In another app, press Control + Option + C. The panel opens with the cursor in the add line. Type "Lunch Fri 12" and press Return. Press the keys again to close it.
+Click an event and press "Change". Move its start by an hour and press Save. Check in Fantastical that the time moved and the end moved along.
+Make a test event, open it and press "Delete". Check the question, then Delete, and see "Deleted: ..." in the green line.
+Try an event that repeats: Change and Delete both ask "Only this one" or the later ones.
+Open a birthday: it should say "This event cannot be changed here." and have no Change or Delete.
+Make a test event with a Zoom or Teams link in its notes: a small "Join" button shows on its row, and its details say "Zoom call" or similar. Click Join.
+Open Settings and change the key under "Key to open the panel". Try "No key", then set it back.

@@ -26,6 +26,14 @@ final class PanelTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["addPreview"].waitForExistence(timeout: 10))
     }
 
+    func testChangePageHasItsFieldsCancelAndSave() {
+        let app = launch("change")
+        XCTAssertTrue(app.textFields["changeName"].waitForExistence(timeout: 10))
+        XCTAssertEqual(app.textFields["changeName"].value as? String, "Dentist")
+        XCTAssertTrue(app.buttons["changeCancel"].exists)
+        XCTAssertTrue(app.buttons["changeSave"].exists)
+    }
+
     func testSettingsHasItsThreeTabsAndDone() {
         let app = launch("settings")
         XCTAssertTrue(app.buttons["settingsDone"].waitForExistence(timeout: 10))

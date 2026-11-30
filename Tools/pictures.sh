@@ -23,6 +23,8 @@ for mode in day night; do
   shot "panel-$mode" panel "${extra[@]}"
   shot "guide-add-$mode" add "${extra[@]}"
   shot "guide-details-$mode" details "${extra[@]}"
+  shot "guide-change-$mode" change "${extra[@]}"
+  shot "delete-$mode" delete "${extra[@]}"
   shot "guide-bar-$mode" bar "${extra[@]}"
   shot "guide-settings-$mode" settings "${extra[@]}"
   shot "refused-$mode" refused "${extra[@]}"

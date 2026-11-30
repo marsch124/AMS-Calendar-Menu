@@ -6,7 +6,7 @@ import CalendarMenuCore
 ///
 /// For pictures and screen tests it can show one of its screens in an ordinary window instead of the menu bar,
 /// always with invented events:
-///   --show panel|add|details|refused|settings|guide|whatsnew|bar   [--numbers] [--day|--night]
+///   --show panel|add|details|change|delete|refused|settings|guide|whatsnew|bar   [--numbers] [--day|--night]
 @main
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var model: AppModel!
@@ -59,7 +59,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func windowWillClose(_ notification: Notification) {
-        if (notification.object as? NSWindow) === settingsWindow { settingsWindow = nil }
+        if (notification.object as? NSWindow) === settingsWindow {
+            settingsWindow = nil
+            // Should Settings close while new keys are being pressed, the key that opens the panel is switched on again.
+            model.pausePanelKey(false)
+        }
     }
 
     // MARK: One screen in a window, for pictures and screen tests
@@ -77,6 +81,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         default:
             if what == "add" { model.stage(addText: "Lunch Fri 12") }
             if what == "details" { model.stage(openEvent: "Dentist") }
+            if what == "change" { model.stage(changeEvent: "Dentist") }
+            if what == "delete" { model.stage(deleteEvent: "Dentist") }
             let panel = PanelView(model: what == "refused" ? AppModel.refusedSample() : model, guideNumbers: numbers, openSettings: {})
             let host = NSHostingController(rootView: panel)
             host.sizingOptions = [.preferredContentSize]

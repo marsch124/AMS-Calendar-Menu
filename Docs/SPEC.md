@@ -1,11 +1,11 @@
-# AMS Calendar Menu 0.1 (1): specification
+# AMS Calendar Menu 0.2 (3): specification
 
 Mac menu bar app. It shows the next event and a small panel with the month and the lists of today and tomorrow. It replaces the menu bar icon of Fantastical for its owner. All example values in this file are invented.
 
 ## 1. What it is
 - Mac only. Lives in the menu bar. No Dock icon.
 - Keeps no data of its own. Events stay in the calendars already on the Mac (the same ones Fantastical and Apple's Calendar show).
-- Reads and adds events through Apple's EventKit with full calendar access.
+- Reads, adds, changes and deletes events through Apple's EventKit with full calendar access.
 
 ## 2. The menu bar item
 - A small calendar showing today's date number, and beside it ONE short text.
@@ -31,11 +31,15 @@ Mac menu bar app. It shows the next event and a small panel with the month and t
 ## 3. The panel (left click)
 From top to bottom:
 1. The add line with a green "Add" button.
-2. The month with "<", "Today", ">".
-3. The week numbers in a pale blue column at the left of the month.
-4. The list of today.
-5. The list of tomorrow.
-6. "Settings..." at the bottom left, the version at the bottom right.
+2. The list of today, on a soft orange card.
+3. The list of tomorrow.
+4. The month with "<", "Today", ">".
+5. The week numbers in a pale blue column at the left of the month.
+6. The bottom line: "Settings..." at the bottom left, "Opens with ⌃⌥C" in the middle, the version at the bottom right.
+- A key press opens the panel from anywhere (see 6a).
+- The look (0.2): today first, thin type, thin lines. Before 0.2 the order was add line, month, today, tomorrow, with bold headings.
+- Type: the month name is regular body type; day numbers light (today medium, white on its blue circle); week numbers and weekday heads small and regular; "Today" large and light (title 3); "Tomorrow" medium; times light; names regular; "Settings..." and the version in the small caption size.
+- Lines: the coloured bar of a row is 2.5 points wide and 14 tall; the dots under a day are 3 points; the ring round a picked day is 1 point; a week of the month is 26 points tall; the card has corners of 10 points, a fill of its colour at 8 % and a line of half a point at 35 %.
 
 ### 3.1 The month
 - Monday first. Seven columns headed Mon to Sun. The title reads like "November 2026".
@@ -49,17 +53,36 @@ From top to bottom:
 
 ### 3.2 The lists
 - Two lists: the picked day and the day after. By default today and tomorrow.
-- Heading: "Today · Mon 30 Nov" in orange; "Tomorrow · Tue 1 Dec" in purple; any other day in purple, for example "Fri 25 Dec · Juldagen". A red day's name is added to the heading. Two holidays on one date are joined with " · ".
+- The first list stands on a card (orange for today, purple for a picked day); the second list has no card.
+- Heading: the first word in the day's colour ("Today" in orange, "Tomorrow" in purple; for any other day the date itself in purple, for example "Fri 25 Dec"), the rest quietly in grey beside it, for example "Today  Mon 30 Nov" or "Fri 25 Dec  Juldagen". A red day's name is added to the heading. Two holidays on one date are joined with " · ".
 - Order: all-day events first, then by start time, then by title. An event shows on every day it touches.
-- Row: a thin bar in the calendar's colour, the time, then the name right beside it.
+- Row: a thin bar in the calendar's colour, the time, then the name right beside it. An event with a video call link also has a small full-colour "Join" button at the right end of the row until it is over (see 3a).
 - Time label: "14:30"; "all day"; "until 02:00" for an event that began the day before and ends on this day; "all day" for one that began earlier and ends later.
 - Events that are over (end at or before now) are pale.
 - The next event shows an orange "in 40 min" beside its name during its last 60 minutes.
 - An empty day says "Nothing planned".
 
 ### 3.3 Details
-- A click on a row opens its details right there: day and time (for example "Mon 30 Nov · 14:30–15:30" or "Mon 30 Nov · all day"), calendar, place, the first lines of the notes, and a button "Show day in Fantastical". A second click closes the details.
-- Changing or deleting an event is done in Fantastical. The button needs Fantastical installed.
+- A click on a row opens its details right there: day and time (for example "Mon 30 Nov · 14:30–15:30" or "Mon 30 Nov · all day"), calendar, place, the first lines of the notes. For an event with a video call link one more line with a small camera: the service's name and "call", for example "Zoom call". A second click closes the details.
+- Three buttons side by side, same width and height: "Change" (full colour, the main one), "Delete", and "Fantastical". "Fantastical" opens Fantastical on that day, as before; on a Mac without Fantastical it reads "Calendar" and opens Apple's Calendar.
+- Events in calendars nobody can write to (birthdays, holidays, subscribed calendars) and invitations sent by someone else have no "Change" and no "Delete". Their details say "This event cannot be changed here." and keep the Fantastical button.
+- After "Delete" is pressed, the details ask first (see 3.4).
+
+### 3.4 Changing and deleting an event
+- Change: "Change" turns the panel into a page "Change event" with: Name, All day (switch), Starts, Ends, Calendar, Place, Notes. At the bottom Cancel and Save (full colour). Escape = Cancel. Return in the name = Save.
+- Moving Starts moves Ends along by the same amount, so the event keeps its length. With "All day" on, only days are shown; the times are set to the whole day(s). Switching it off gives the event back a start time and one hour.
+- Save is refused with a short line, and the page stays open: empty name: "Give the event a name."; ends before it starts: "It ends before it starts."
+- For an event that repeats, the page has one more choice "Change": "Only this one" (the default) or "This and all later ones".
+- Delete: asks first, right in the details: `Delete "Dentist" from your calendar? It cannot be brought back.` with Cancel and Delete. For an event that repeats there are three buttons, one below the other: "Only this one" (full colour), "This and all later ones" and Cancel.
+- The word is "Delete" on purpose: the event is really gone (not "Remove").
+- After a change or a delete, the green line under the add line says what happened: "Changed: Dentist · Mon 30 Nov · 15:00" or "Deleted: Dentist".
+- Changes are written into the Mac's calendars, and so reach all the devices, exactly as if made in Fantastical.
+
+### 3.5 Join button
+- An event that carries a video call link shows a small full-colour "Join" button at the right end of its row, in the lists of the picked day and the day after, until the event is over (end at or before now). One click opens the call, in its own app or the browser.
+- The link is searched in the event's link field (URL), then its place, then its notes; the first known one counts.
+- Known services: Zoom, Microsoft Teams, Google Meet, FaceTime, Webex, Whereby, GoTo, Jitsi, Skype, Amazon Chime, BlueJeans.
+- The open details show the line "<service> call" with a small camera, for example "Zoom call".
 
 ## 4. The add line
 - Type one line. Day and time words can stand in any order; whatever is left is the title. No title left: nothing is saved.
@@ -69,7 +92,7 @@ From top to bottom:
 - Defaults: no day = today. No time = an all-day event. A time without an end = 1 hour.
 - A green line under the add line shows what will be saved, for example: `Lunch · Fri 4 Dec · 12:00–13:00 · in "Home"`; all-day: `Lunch · Fri 4 Dec · all day · in "Home"`.
 - The small calendar name beside the preview is a button that picks another calendar for this one event.
-- Return or "Add" saves the event into the usual calendar (or the one picked). The line empties and a green line says "Added: Lunch · Fri 4 Dec · 12:00".
+- Return or "Add" saves the event into the usual calendar (or the one picked). The line empties and a green line says "Added: Lunch · Fri 4 Dec · 12:00". The same green line also reports a change or a delete (see 3.4).
 - Examples: "Lunch Fri 12", "Tandläkare tors 14:30", "Padel with Jonas tomorrow 17-18.30", "Dinner at Elsa's 4 Dec 19".
 
 ## 5. Swedish red days
@@ -83,6 +106,14 @@ Thirteen days a year, worked out from rules (no list to keep up to date), names 
 ## 6. Right click
 Right click (or control-click) on the item: "Settings...", a line, "Quit AMS Calendar Menu".
 
+## 6a. The key to open the panel
+- Default keys: Control + Option + C (⌃⌥C), working in any app.
+- The key opens the panel with the cursor already in the add line, so "Lunch Fri 12" + Return works without the mouse. Pressing the keys again closes the panel; so does Escape.
+- The keys must hold at least one of Control, Option or Command.
+- It is a system-wide hotkey of the Mac; it needs no extra permission.
+- If the Mac refuses the keys (already taken), a line says "The Mac did not take these keys. Try others." and the old keys stay.
+- The chosen keys are kept in the app's own preferences; "No key" switches the hotkey off. The panel's bottom line then shows no "Opens with" text.
+
 ## 7. First start and permission
 - At first start the Mac asks once whether the app may use the calendars.
 - Until then the panel shows one sentence and a full-colour button "Allow calendars".
@@ -91,14 +122,14 @@ Right click (or control-click) on the item: "Settings...", a line, "Quit AMS Cal
 
 ## 8. Settings window
 About 500 × 600, three tabs ("Settings", "How it works", "What's new") in a segmented picker. Done (full colour) and Escape close it.
-- Settings: "Calendars", a tick list of all calendars grouped by account, each with its colour dot; unticked = not shown anywhere in the app; all ticked at first. "New events go into", a picker of the calendars that can take events; at first the Mac's own default calendar. "Open at login" switch, off at first. At the bottom: the version, "Quit AMS Calendar Menu", "Done".
-- How it works: a guide of six parts (The menu bar, The panel, Adding an event, An event's details, Settings, Good to know), each with one picture (day and night) and at most six one-sentence lines; a click on a picture shows it bigger. Then "Signs in this app".
+- Settings: "Key to open the panel": shows the keys (for example ⌃⌥C); "Change..." then press the new keys, then Cancel or Save (Escape = Cancel); "No key" switches it off. The refusal line is in 6a. "Calendars", a tick list of all calendars grouped by account, each with its colour dot; unticked = not shown anywhere in the app; all ticked at first. "New events go into", a picker of the calendars that can take events; at first the Mac's own default calendar. "Open at login" switch, off at first. At the bottom: the version, "Quit AMS Calendar Menu", "Done".
+- How it works: a guide of seven parts (The menu bar, The panel, Adding an event, An event's details, Changing an event, Settings, Good to know), each with one picture (day and night; Good to know has none) and at most seven one-sentence lines; a click on a picture shows it bigger. Then "Signs in this app".
 - What's new: every version, newest first.
-- Pictures: `guide-bar`, `guide-panel`, `guide-add`, `guide-details`, `guide-settings`, each as `-day.png` and `-night.png`, in the app bundle.
+- Pictures: `guide-bar`, `guide-panel`, `guide-add`, `guide-details`, `guide-change`, `guide-settings`, each as `-day.png` and `-night.png`, in the app bundle.
 
 ## 9. Limits
 - It shows what the Mac's calendars hold. If an account is only in Fantastical and not in the Mac's own Internet Accounts, its events are not seen.
-- It cannot change or delete events.
+- Birthdays, holidays, subscribed calendars and invitations sent by someone else cannot be changed or deleted here; the Fantastical button stays.
 - No alerts of its own; the calendar's own alerts keep working.
 - The Fantastical button needs Fantastical installed.
 
@@ -134,15 +165,17 @@ Calendar colours (bars, dots) are the calendar's own. The main button of a scree
 | Thin coloured bar | The calendar the event belongs to |
 | Pale row | The event is over |
 | Orange "in 40 min" | The next event, in its last hour |
-| Green line | What will be saved, or what was just added |
-| Orange heading | The list of today |
-| Purple heading | The list of tomorrow or of another day |
+| Green line | What will be saved, or what was just added, changed or deleted |
+| Small "Join" button on a row | The event has a video call link; a click opens the call |
+| Orange word "Today" | The list of today |
+| Purple word, e.g. "Tomorrow" | The list of tomorrow or of another day |
+| Soft card with a thin line | The first day of the list: today in orange, a day you picked in purple |
 | Button in full colour | The main button of the screen |
 
 ## 12. Technical facts
 - Bundle id `com.schabbauer.AMSCalendarMenu`. Sandboxed.
-- Reads and adds through Apple's EventKit with full calendar access. No network.
-- Settings (shown calendars, usual calendar, open at login) are in the app's own preferences.
+- Reads, adds, changes and deletes through Apple's EventKit with full calendar access. No network except what a Join click opens.
+- Settings (shown calendars, usual calendar, open at login, the key) are in the app's own preferences.
 - Code: github.com/marsch124/AMS-Calendar-Menu. Delivered through TestFlight.
 - Structure: `Core` (rules and their tests, no screens), `App` (screens), `Docs`, `Tools`.
 
@@ -153,8 +186,13 @@ Core rule tests (`swift test --package-path Core`):
 - Lists: ordering, headings, time labels, over, countdown, dots, details line.
 - Add line: English and Swedish words, dates, times, ranges, defaults, preview.
 - Holidays: Easter, the 13 days, moving days, two on one date.
+- Join link finder: each known service, link field before place before notes, no link, a look-alike address.
+- Change rules: empty name, end before start, all-day times, keeping the length when the start moves.
+- The key's label: for example ⌃⌥C, and the rule of at least one of Control, Option or Command.
 - Screen tests find things by identifier, for example `settingsTabs`, `settingsDone`, `settingsQuit`, `settingsOpenAtLogin`, `settingsUsualCalendar`, `calendarToggle-<id>`, `guidePart-<id>`, `signsBlock`, `whatsNewList`, `settingsVersion`.
+- A screen test for the change page: open it from the details and find Name, Cancel and Save by identifier.
 
 ## 14. Version history
 - 0.1 (1), 30 Nov 2026: first version. Everything above.
 - 0.1.1 (2), 30 Nov 2026: App icon: three small dots in the top bar (his wish), not in line and not the same size; top bar a little taller. No other change.
+- 0.2 (3), 30 Nov 2026: A key (⌃⌥C by default) opens the panel from anywhere, with the cursor in the add line; Settings block "Key to open the panel". Change and Delete right in the details (page "Change event", repeating events ask "Only this one" or later ones, green line reports it); no Change/Delete for read-only calendars and others' invitations. "Join" button on rows with a video call link, and a "<service> call" line in the details. Guide, signs and What's new updated. New look of the panel (his pick 3 of 4 in one picture): today first on a soft card, then tomorrow, then the month; thin type and thin lines; "Settings..." in small type.

@@ -1,0 +1,7 @@
+AMS Calendar Menu 0.3 opens the panel when you open the app again while it is already running.
+Make sure the app is running and the panel is closed. Open "AMS Calendar Menu" from Alfred or Spotlight. The panel opens.
+Open the app from Alfred again. The panel closes.
+If you have a key on AMS Deck Mate that opens this app, press it: the panel opens, and a second press closes it.
+Check that the key Control + Option + C still opens and closes the panel as before.
+Quit the app and start it fresh. The panel must not open by itself, only the small calendar shows in the menu bar.
+Open Settings, then How it works: in "The panel" the last line says that opening the app again opens the panel too.

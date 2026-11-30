@@ -48,7 +48,8 @@ enum Guide {
             "4 The month: use < and > to move, and Today to come back.",
             "5 The pale blue column at the left is the week number.",
             "6 Settings are at the bottom left, the version at the bottom right.",
-            "Press Control + Option + C in any app to open the panel with the cursor in the add line."
+            "Press Control + Option + C in any app to open the panel with the cursor in the add line.",
+            "Opening the app again, from Alfred or a key on your Deck Mate, opens the panel too."
         ]),
         GuidePart(id: "add", title: "Adding an event", picture: "guide-add", lines: [
             "Type one line, for example \"Lunch Fri 12\".",
@@ -116,6 +117,11 @@ enum Guide {
     ]
 
     static let whatsNew: [Release] = [
+        Release(version: "0.3", date: "1 Dec 2026", items: [
+            "New: when the app is already running and you open it again, the panel now opens. This works from Alfred, from Spotlight, from the Finder, from AMS Apps Overview, and from a key on AMS Deck Mate that opens this app. Before, opening the app again did nothing at all.",
+            "New: if the panel is already open, opening the app again closes it. It does the same as the keys ⌃⌥C.",
+            "Nothing else changed: starting the app fresh, for example when your Mac starts, still does not open the panel. No new screen, no new mark and no new colour."
+        ]),
         Release(version: "0.2", date: "30 Nov 2026", items: [
             "New: press Control + Option + C (⌃⌥C) in any app and the panel opens with the cursor already in the add line, so \"Lunch Fri 12\" and Return work without the mouse. Before, the panel opened only with a click on the small calendar in the menu bar.",
             "New: press the same keys again to close the panel; Escape closes it too.",

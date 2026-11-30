@@ -37,6 +37,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { showWindow != nil }
 
+    /// Opening the app again while it runs — from Alfred, Spotlight, the Finder or a Deck Mate key — opens the panel,
+    /// or closes it when it is open: the same as the key. A fresh start (at login) never opens it.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        status?.toggle()
+        return false
+    }
+
     // MARK: Settings
 
     private func openSettings(tab: SettingsView.Tab = .settings) {

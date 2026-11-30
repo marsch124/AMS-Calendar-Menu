@@ -1,4 +1,4 @@
-# AMS Calendar Menu 0.2 (3): specification
+# AMS Calendar Menu 0.3 (4): specification
 
 Mac menu bar app. It shows the next event and a small panel with the month and the lists of today and tomorrow. It replaces the menu bar icon of Fantastical for its owner. All example values in this file are invented.
 
@@ -109,6 +109,7 @@ Right click (or control-click) on the item: "Settings...", a line, "Quit AMS Cal
 ## 6a. The key to open the panel
 - Default keys: Control + Option + C (⌃⌥C), working in any app.
 - The key opens the panel with the cursor already in the add line, so "Lunch Fri 12" + Return works without the mouse. Pressing the keys again closes the panel; so does Escape.
+- Opening the running app again (Alfred, Spotlight, Finder, AMS Apps Overview, a key on AMS Deck Mate) toggles the panel: closed becomes open, open becomes closed. Same action as the key. A fresh start (for example at login) does not open the panel. Technically this is the app's reopen event (`applicationShouldHandleReopen`), which calls the same toggle as a click on the status item.
 - The keys must hold at least one of Control, Option or Command.
 - It is a system-wide hotkey of the Mac; it needs no extra permission.
 - If the Mac refuses the keys (already taken), a line says "The Mac did not take these keys. Try others." and the old keys stay.
@@ -196,3 +197,4 @@ Core rule tests (`swift test --package-path Core`):
 - 0.1 (1), 30 Nov 2026: first version. Everything above.
 - 0.1.1 (2), 30 Nov 2026: App icon: three small dots in the top bar (his wish), not in line and not the same size; top bar a little taller. No other change.
 - 0.2 (3), 30 Nov 2026: A key (⌃⌥C by default) opens the panel from anywhere, with the cursor in the add line; Settings block "Key to open the panel". Change and Delete right in the details (page "Change event", repeating events ask "Only this one" or later ones, green line reports it); no Change/Delete for read-only calendars and others' invitations. "Join" button on rows with a video call link, and a "<service> call" line in the details. Guide, signs and What's new updated. New look of the panel (his pick 3 of 4 in one picture): today first on a soft card, then tomorrow, then the month; thin type and thin lines; "Settings..." in small type.
+- 0.3 (4), 1 Dec 2026: Opening the running app again toggles the panel (reopen event, same toggle as the key and the status item click); a fresh start does not open it. Guide line in "The panel" and What's new updated; no new screen, mark or colour.

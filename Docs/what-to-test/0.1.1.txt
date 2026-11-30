@@ -1,0 +1,3 @@
+The app icon now has three small dots in its top bar.
+Look at it in TestFlight's list, in Finder and in Settings › Login Items.
+Nothing else changed.

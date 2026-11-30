@@ -114,6 +114,8 @@ Each part has its own colour (day / night):
 | Settings, How it works, What's new | #BE185D | #F472B6 |
 | Sundays and red days | #D12B2B | #FF6B6B |
 
+App icon: white hand-drawn calendar page on calm blue #2E62C4: two rings, three small uneven dots in the top bar, a line under the top bar, one dot for today.
+
 Calendar colours (bars, dots) are the calendar's own. The main button of a screen is always in full colour, never grey.
 
 ## 11. Signs in this app
@@ -155,3 +157,4 @@ Core rule tests (`swift test --package-path Core`):
 
 ## 14. Version history
 - 0.1 (1), 30 Nov 2026: first version. Everything above.
+- 0.1.1 (2), 30 Nov 2026: App icon: three small dots in the top bar (his wish), not in line and not the same size; top bar a little taller. No other change.

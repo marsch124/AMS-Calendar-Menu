@@ -100,6 +100,10 @@ enum Guide {
     ]
 
     static let whatsNew: [Release] = [
+        Release(version: "0.1.1", date: "30 Nov 2026", items: [
+            "Changed: the app icon now has three small dots in its top bar, on purpose not in a line and not the same size; before, the top bar of the little calendar was empty, and now three dots sit between the two rings and the top bar is a little taller.",
+            "Nothing else changed: the menu bar item, the panel, Settings and all marks and colours are the same as in 0.1."
+        ]),
         Release(version: "0.1", date: "30 Nov 2026", items: [
             "New: a small Mac app that lives in the menu bar and has no Dock icon.",
             "New: it shows the events of the calendars already on your Mac, the same ones Fantastical and Apple's Calendar show.",

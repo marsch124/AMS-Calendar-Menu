@@ -1,7 +1,7 @@
 #!/bin/bash
 # Archives and uploads AMS Calendar Menu to TestFlight from this Mac.   Tools/release.sh <build number>
 # Uses Martin's ADMIN App Store Connect key; the issuer ID is read from his memory note by asc.py.
-# App Store Connect app id: set in Tools/what_to_test.py once the app record exists.
+# App Store Connect app id: 6841152403.
 set -e
 cd "$(dirname "$0")/.."
 BUILD="${1:?build number, e.g. 1}"

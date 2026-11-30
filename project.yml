@@ -1,0 +1,78 @@
+# XcodeGen spec — run `xcodegen generate` (the .xcodeproj is not in git).
+# AMS Calendar Menu: a Mac menu bar calendar. The rules live in Core/ (CalendarMenuCore, tested with
+# `swift test --package-path Core`), the screens in App/. Nothing real ever goes in this repository: invented events only.
+name: AMSCalendarMenu
+options:
+  bundleIdPrefix: com.schabbauer
+  deploymentTarget:
+    macOS: "26.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    DEVELOPMENT_TEAM: D24ENP83QQ
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1"
+    CURRENT_PROJECT_VERSION: "1"
+packages:
+  CalendarMenuCore:
+    path: Core
+targets:
+  AMSCalendarMenu:
+    type: application
+    platform: macOS
+    sources:
+      - path: App/Sources
+      - path: App/Resources
+    dependencies:
+      - package: CalendarMenuCore
+        product: CalendarMenuCore
+    entitlements:
+      path: App/Config/App.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        # Reads the Mac's calendars and adds events to them.
+        com.apple.security.personal-information.calendars: true
+    settings:
+      base:
+        PRODUCT_NAME: AMS Calendar Menu
+        PRODUCT_BUNDLE_IDENTIFIER: com.schabbauer.AMSCalendarMenu
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_FILE: App/Config/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        ENABLE_HARDENED_RUNTIME: YES
+    info:
+      path: App/Config/Info.plist
+      properties:
+        CFBundleDisplayName: AMS Calendar Menu
+        CFBundleName: AMS Calendar Menu
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleIconName: AppIcon
+        # A menu bar app: no Dock icon, one copy only.
+        LSUIElement: true
+        LSMultipleInstancesProhibited: true
+        # A Mac category — a wrong one makes the Mac TestFlight install fail.
+        LSApplicationCategoryType: public.app-category.productivity
+        ITSAppUsesNonExemptEncryption: false
+        NSHumanReadableCopyright: AMS Calendar Menu
+        NSCalendarsFullAccessUsageDescription: AMS Calendar Menu shows your next event, your month and today's list, and adds the events you type.
+  AMSCalendarMenuUITests:
+    type: bundle.ui-testing
+    platform: macOS
+    sources:
+      - path: UITests
+    dependencies:
+      - target: AMSCalendarMenu
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: AMSCalendarMenu
+schemes:
+  AMSCalendarMenu:
+    build:
+      targets:
+        AMSCalendarMenu: all
+        AMSCalendarMenuUITests: [test]
+    test:
+      targets: [AMSCalendarMenuUITests]

@@ -1,0 +1,8 @@
+AMS Calendar Menu 0.1 is new: a small calendar in the Mac's menu bar that shows your next event.
+First start: click the item and press "Allow calendars". Your events should appear.
+Look at the menu bar text: "40 min" in the last hour before an event, the time before that.
+Point at the item to see the name of the next event.
+Type "Lunch Fri 12" in the add line, check the green line, then press Return.
+Click a row to see its details, and try "Show day in Fantastical".
+Click a day in the month, then "Today" to come back.
+Open Settings (right-click the item): untick a calendar and check it disappears.

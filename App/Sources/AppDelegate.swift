@@ -1,0 +1,110 @@
+import AppKit
+import SwiftUI
+import CalendarMenuCore
+
+/// AMS Calendar Menu: a menu bar app with no Dock icon and no main window.
+///
+/// For pictures and screen tests it can show one of its screens in an ordinary window instead of the menu bar,
+/// always with invented events:
+///   --show panel|add|details|refused|settings|guide|whatsnew|bar   [--numbers] [--day|--night]
+@main
+final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
+    private var model: AppModel!
+    private var status: StatusItemController?
+    private var settingsWindow: NSWindow?
+    private var showWindow: NSWindow?
+
+    static func main() {
+        let app = NSApplication.shared
+        let delegate = AppDelegate()
+        app.delegate = delegate
+        app.setActivationPolicy(.accessory)
+        app.run()
+    }
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        let arguments = CommandLine.arguments
+        if arguments.contains("--night") { NSApp.appearance = NSAppearance(named: .darkAqua) }
+        if arguments.contains("--day") { NSApp.appearance = NSAppearance(named: .aqua) }
+        if let index = arguments.firstIndex(of: "--show"), index + 1 < arguments.count {
+            model = AppModel(sample: true)
+            show(arguments[index + 1], numbers: arguments.contains("--numbers"))
+            return
+        }
+        model = AppModel(sample: arguments.contains("--sample"))
+        status = StatusItemController(model: model, openSettings: { [weak self] in self?.openSettings() })
+    }
+
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { showWindow != nil }
+
+    // MARK: Settings
+
+    private func openSettings(tab: SettingsView.Tab = .settings) {
+        if settingsWindow == nil {
+            let content = NSHostingController(rootView: SettingsView(model: model, startTab: tab, close: { [weak self] in
+                self?.settingsWindow?.close()
+            }))
+            let window = NSWindow(contentViewController: content)
+            window.title = "AMS Calendar Menu"
+            window.styleMask = [.titled, .closable]
+            window.isReleasedWhenClosed = false
+            window.delegate = self
+            window.center()
+            settingsWindow = window
+        }
+        model.refresh()
+        NSApp.activate(ignoringOtherApps: true)
+        settingsWindow?.makeKeyAndOrderFront(nil)
+        settingsWindow?.orderFrontRegardless()
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        if (notification.object as? NSWindow) === settingsWindow { settingsWindow = nil }
+    }
+
+    // MARK: One screen in a window, for pictures and screen tests
+
+    private func show(_ what: String, numbers: Bool) {
+        let content: NSViewController
+        switch what {
+        case "settings": content = NSHostingController(rootView: SettingsView(model: model, startTab: .settings, close: {}))
+        case "guide": content = NSHostingController(rootView: SettingsView(model: model, startTab: .howItWorks, close: {}))
+        case "whatsnew": content = NSHostingController(rootView: SettingsView(model: model, startTab: .whatsNew, close: {}))
+        case "bar":
+            let host = NSHostingController(rootView: BarSampleView(dayNumber: model.dayNumber))
+            host.safeAreaRegions = []
+            content = host
+        default:
+            if what == "add" { model.stage(addText: "Lunch Fri 12") }
+            if what == "details" { model.stage(openEvent: "Dentist") }
+            let panel = PanelView(model: what == "refused" ? AppModel.refusedSample() : model, guideNumbers: numbers, openSettings: {})
+            let host = NSHostingController(rootView: panel)
+            host.sizingOptions = [.preferredContentSize]
+            host.safeAreaRegions = []
+            content = host
+        }
+        let window = NSWindow(contentViewController: content)
+        window.title = "AMS Calendar Menu"
+        // A plain sheet of the screen itself, without a title bar, so the picture shows what the panel shows.
+        if !["settings", "guide", "whatsnew"].contains(what) {
+            window.styleMask = [.titled, .fullSizeContentView]
+            window.titlebarAppearsTransparent = true
+            window.titleVisibility = .hidden
+            for kind in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] { window.standardWindowButton(kind)?.isHidden = true }
+        }
+        window.isReleasedWhenClosed = false
+        window.center()
+        showWindow = window
+        window.makeKeyAndOrderFront(nil)
+        window.orderFrontRegardless()
+    }
+}
+
+extension AppModel {
+    /// The panel as it looks before the Mac has allowed the calendars.
+    static func refusedSample() -> AppModel {
+        let model = AppModel(sample: true)
+        model.pretendNoAccess()
+        return model
+    }
+}

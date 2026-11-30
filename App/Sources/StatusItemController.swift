@@ -1,0 +1,209 @@
+import AppKit
+import Combine
+import SwiftUI
+import CalendarMenuCore
+
+/// The item in the menu bar: a small calendar with today's date and one short text beside it
+/// ("40 min", "14:30" or "Mon 30"); in a menu bar too full for the text, the small calendar alone.
+/// A click opens the panel; a right-click opens a short menu.
+final class StatusItemController: NSObject, NSPopoverDelegate {
+    private var item: NSStatusItem!
+    private let popover = NSPopover()
+    private let model: AppModel
+    private let openSettingsAction: () -> Void
+    private var bag = Set<AnyCancellable>()
+    private var drawnKey = ""
+    private var placeTimer: Timer?
+    /// Since when the item has been out of sight (nil while it is seen).
+    private var unseenSince: Date?
+    private var repairing = false
+    /// After the Mac hid the item while it showed its text: no text until then.
+    private var squeezedUntil: Date?
+    /// The app that had the keyboard when the panel opened; it gets it back when the panel closes.
+    private var previousApp: NSRunningApplication?
+
+    static let autosaveName = "calendarMenu"
+    static let placeKey = "NSStatusItem Preferred Position \(autosaveName)"
+    /// The right-click menu: "Settings…", a line, "Quit AMS Calendar Menu".
+    static let rightMenuTitles = ["Settings\u{2026}", "Quit AMS Calendar Menu"]
+
+    init(model: AppModel, openSettings: @escaping () -> Void) {
+        self.model = model
+        self.openSettingsAction = openSettings
+        super.init()
+        popover.behavior = .transient
+        popover.delegate = self
+        let host = NSHostingController(rootView: PanelView(model: model, openSettings: { [weak self] in
+            self?.popover.performClose(nil)
+            openSettings()
+        }))
+        // The panel grows and shrinks with the month and the lists and stays under the menu bar.
+        host.sizingOptions = [.preferredContentSize]
+        popover.contentViewController = host
+        // The very first start: a place in sight, not behind the notch where a new item would land.
+        if UserDefaults.standard.object(forKey: Self.placeKey) == nil {
+            UserDefaults.standard.set(BarPlace.home, forKey: Self.placeKey)
+        }
+        makeItem()
+        let timer = Timer(timeInterval: 5, repeats: true) { [weak self] _ in self?.keepInSight() }
+        timer.tolerance = 1
+        RunLoop.main.add(timer, forMode: .common)
+        placeTimer = timer
+        // Every redraw of a menu bar item costs the Mac a little, so it is drawn only when its date or text changes.
+        model.objectWillChange
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in self?.redraw(force: false) }
+            .store(in: &bag)
+        redraw(force: true)
+    }
+
+    private func makeItem() {
+        // The new item gets its name before an old one (after a repair) is let go:
+        // letting go of an old item whose name is not in use any more makes the Mac forget the saved place.
+        let fresh = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        fresh.autosaveName = Self.autosaveName
+        item = fresh
+        if let button = item.button {
+            button.target = self
+            button.action = #selector(clicked)
+            button.sendAction(on: [.leftMouseUp, .rightMouseUp])
+            button.imagePosition = .imageLeading
+            button.font = NSFont.monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
+            button.setAccessibilityIdentifier("calendarMenuStatusItem")
+        }
+    }
+
+    /// The small calendar with the day's number: Apple's own symbol, as a template so the Mac colours it for day and night.
+    static func image(day: Int) -> NSImage {
+        let config = NSImage.SymbolConfiguration(pointSize: 15, weight: .regular)
+        let symbol = NSImage(systemSymbolName: "\(day).calendar", accessibilityDescription: "Calendar")
+            ?? NSImage(systemSymbolName: "calendar", accessibilityDescription: "Calendar")
+        let image = symbol?.withSymbolConfiguration(config) ?? NSImage()
+        image.isTemplate = true
+        return image
+    }
+
+    private func redraw(force: Bool) {
+        guard let button = item?.button else { return }
+        var text = model.access == .allowed ? model.barText : ""
+        // A full menu bar: the text is left out and only the small calendar shows. The words stay under the pointer.
+        if !text.isEmpty && !textFits(text, in: button) { text = "" }
+        let key = "\(model.dayNumber)|\(text)"
+        button.toolTip = model.barHover
+        guard force || key != drawnKey else { return }
+        drawnKey = key
+        button.image = Self.image(day: model.dayNumber)
+        button.title = text.isEmpty ? "" : " " + text
+        button.imagePosition = text.isEmpty ? .imageOnly : .imageLeading
+    }
+
+    /// Whether the menu bar has room for the text beside the small calendar.
+    /// On a Mac with a notch every item left of this one moves towards the notch by the text's width; when the leftmost
+    /// would end up behind it, the Mac hides an item — often this one. Without a notch there is always room.
+    private func textFits(_ text: String, in button: NSStatusBarButton) -> Bool {
+        if squeezedUntil.map({ Date() < $0 }) == true { return false }
+        guard let screen = button.window?.screen ?? NSScreen.main, let right = screen.auxiliaryTopRightArea else { return true }
+        let font = button.font ?? NSFont.systemFont(ofSize: NSFont.systemFontSize)
+        let textWidth = Double(((" " + text) as NSString).size(withAttributes: [.font: font]).width) + 4
+        guard let leftmost = Self.leftmostItem(on: screen) else { return true }
+        // How much wider the item gets: nothing while it already shows a text, the text's width while it shows
+        // only the small calendar, and its whole width while it is not in the bar yet (or out of sight).
+        let inSight = button.window?.occlusionState.contains(.visible) == true
+        let extra: Double
+        if !inSight { extra = 26 + textWidth } else if button.title.isEmpty { extra = textWidth } else { extra = 0 }
+        return BarPlace.hasRoom(leftmost: leftmost, limit: Double(right.minX), extra: extra)
+    }
+
+    /// The left edge of the leftmost menu bar item that is in sight on a screen.
+    private static func leftmostItem(on screen: NSScreen) -> Double? {
+        guard let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] else { return nil }
+        var leftmost: Double?
+        for window in list where (window[kCGWindowLayer as String] as? Int) == 25 {
+            guard let bounds = window[kCGWindowBounds as String] as? [String: Any],
+                  let x = bounds["X"] as? Double, let height = bounds["Height"] as? Double, height <= 40,
+                  x >= Double(screen.frame.minX), x < Double(screen.frame.maxX) else { continue }
+            leftmost = min(leftmost ?? x, x)
+        }
+        return leftmost
+    }
+
+    /// The Mac can move the item's saved place to the far left of the bar, where it is out of sight
+    /// (behind the notch or in a hidden part). After 10 seconds unseen it goes back to its starting place.
+    private func keepInSight() {
+        guard !repairing, !popover.isShown, let item else { return }
+        let visible = item.button?.window?.occlusionState.contains(.visible) == true
+        if visible { unseenSince = nil } else if unseenSince == nil { unseenSince = Date() }
+        // Out of sight with its text for 10 seconds: the bar got fuller. Only the small calendar for the next 10 minutes.
+        if !visible, item.button?.title.isEmpty == false, let since = unseenSince, Date().timeIntervalSince(since) >= BarPlace.patience {
+            squeezedUntil = Date().addingTimeInterval(600)
+            unseenSince = nil
+        }
+        // The text comes and goes with the room in the bar, so look again every few seconds.
+        redraw(force: false)
+        let saved = (UserDefaults.standard.object(forKey: Self.placeKey) as? NSNumber)?.doubleValue
+        let unseen = unseenSince.map { Date().timeIntervalSince($0) } ?? 0
+        guard BarPlace.needsRepair(saved: saved, visible: visible, unseenSeconds: unseen) else { return }
+        NSStatusBar.system.removeStatusItem(item)
+        repairing = true
+        unseenSince = nil
+        // The Mac forgets a removed item's place a moment after removing it; write the place after that.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+            guard let self else { return }
+            autoreleasepool { self.item = nil }
+            UserDefaults.standard.set(BarPlace.home, forKey: Self.placeKey)
+            self.makeItem()
+            self.repairing = false
+            self.redraw(force: true)
+        }
+    }
+
+    /// A left click opens the panel; a right click or control-click opens the short menu.
+    @objc private func clicked() {
+        let event = NSApp.currentEvent
+        if event?.type == .rightMouseUp || event?.modifierFlags.contains(.control) == true {
+            showMenu()
+        } else {
+            toggle()
+        }
+    }
+
+    private func showMenu() {
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+        let settings = NSMenuItem(title: Self.rightMenuTitles[0], action: #selector(rightSettings), keyEquivalent: "")
+        settings.setAccessibilityIdentifier("calendarMenuRightSettings")
+        let quit = NSMenuItem(title: Self.rightMenuTitles[1], action: #selector(rightQuit), keyEquivalent: "")
+        quit.setAccessibilityIdentifier("calendarMenuRightQuit")
+        for entry in [settings, .separator(), quit] {
+            if entry.action != nil { entry.target = self }
+            menu.addItem(entry)
+        }
+        item.menu = menu
+        item.button?.performClick(nil)
+        item.menu = nil
+    }
+
+    @objc private func rightSettings() { openSettingsAction() }
+    @objc private func rightQuit() { model.quit() }
+
+    @objc func toggle() {
+        guard let button = item?.button else { return }
+        if popover.isShown {
+            popover.performClose(nil)
+            return
+        }
+        model.refresh()
+        previousApp = NSWorkspace.shared.frontmostApplication
+        // The add line wants the keyboard, so the app comes forward while the panel is open.
+        NSApp.activate(ignoringOtherApps: true)
+        popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+        popover.contentViewController?.view.window?.makeKey()
+    }
+
+    func popoverDidClose(_ notification: Notification) {
+        // Whoever had the keyboard before gets it back — unless Settings was opened from the panel.
+        if NSApp.windows.contains(where: { $0.isVisible && $0.styleMask.contains(.titled) }) { return }
+        if let previousApp, previousApp != NSRunningApplication.current { previousApp.activate() }
+        previousApp = nil
+    }
+}

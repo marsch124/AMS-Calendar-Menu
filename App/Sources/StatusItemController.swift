@@ -4,8 +4,9 @@ import SwiftUI
 import CalendarMenuCore
 
 /// The item in the menu bar: the small calendar of the app icon (three dots in its top bar, today's date number below)
-/// and one short text beside it in two small lines ("40" over "min", "14:" over "30", "Mon" over "30");
-/// in a menu bar too full for the text, the small calendar alone.
+/// and one short text beside it in two small lines ("40" over "min", "14:" over "30").
+/// Its top bar is red while something is still planned today; when nothing more is, it is a mosaic and no text
+/// stands beside it. In a menu bar too full for the text, the small calendar alone.
 /// A click opens the panel; a right-click opens a short menu.
 final class StatusItemController: NSObject, NSPopoverDelegate {
     private var item: NSStatusItem!
@@ -16,6 +17,8 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
     private var drawnKey = ""
     /// Whether the item shows its text right now (false: the small calendar alone).
     private var showsText = false
+    /// Tells when the menu bar turns light or dark, so the lines and the text are drawn in the right colour.
+    private var lookWatch: NSKeyValueObservation?
     private var placeTimer: Timer?
     /// Since when the item has been out of sight (nil while it is seen).
     private var unseenSince: Date?
@@ -74,6 +77,9 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
             // The small calendar and the text are one picture (BarArt.label); the button has no title of its own.
             button.imagePosition = .imageOnly
             button.setAccessibilityIdentifier("calendarMenuStatusItem")
+            lookWatch = button.observe(\.effectiveAppearance) { [weak self] _, _ in
+                DispatchQueue.main.async { self?.redraw(force: true) }
+            }
         }
     }
 
@@ -82,12 +88,16 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         var text = model.access == .allowed ? model.barText : ""
         // A full menu bar: the text is left out and only the small calendar shows. The words stay under the pointer.
         if !text.isEmpty && !textFits(text, in: button) { text = "" }
-        let key = "\(model.dayNumber)|\(text)"
+        let top = model.barTop
+        // The picture brings its own colours, so its lines and text follow the menu bar's look: white on a dark bar.
+        let dark = button.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua, .vibrantLight, .vibrantDark]).map {
+            $0 == .darkAqua || $0 == .vibrantDark
+        } ?? false
+        let key = "\(model.dayNumber)|\(text)|\(top)|\(dark)"
         button.toolTip = model.barHover
         guard force || key != drawnKey else { return }
         drawnKey = key
-        let lines = BarText.lines(text)
-        button.image = BarArt.label(.number(model.dayNumber), top: lines.top, bottom: lines.bottom)
+        button.image = BarArt.label(day: model.dayNumber, top: top, text: BarText.lines(text), dark: dark)
         showsText = !text.isEmpty
     }
 
@@ -99,7 +109,7 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         guard let screen = button.window?.screen ?? NSScreen.main, let right = screen.auxiliaryTopRightArea else { return true }
         // How much wider the two small lines make the item: the room before them and their own width.
         let lines = BarText.lines(text)
-        let textWidth = Double(BarArt.gap + BarArt.stacked(top: lines.top, bottom: lines.bottom).size.width)
+        let textWidth = Double(BarArt.gap + BarArt.stacked(top: lines.top, bottom: lines.bottom, dark: false).size.width)
         guard let leftmost = Self.leftmostItem(on: screen) else { return true }
         // How much wider the item gets: nothing while it already shows a text, the text's width while it shows
         // only the small calendar, and its whole width while it is not in the bar yet (or out of sight).

@@ -19,9 +19,15 @@ public enum BarText {
         max(1, Int((event.start.timeIntervalSince(now) / 60).rounded(.up)))
     }
 
-    /// "40 min" in the last hour before the next event, "14:30" earlier, "Mon 30" when nothing more comes today.
+    /// True when nothing more with a time starts today: the small calendar then shows its mosaic top bar.
+    public static func nothingMoreToday(events: [DayEvent], now: Date, calendar: Calendar) -> Bool {
+        next(events: events, now: now, calendar: calendar) == nil
+    }
+
+    /// "40 min" in the last hour before the next event, "14:30" earlier, and no text at all when nothing more
+    /// comes today (his words, 1 Dec 2026: "no date outside the icon if free day" — the date is the number in the calendar).
     public static func text(events: [DayEvent], now: Date, calendar: Calendar) -> String {
-        guard let event = next(events: events, now: now, calendar: calendar) else { return Clock.dayShort(now, calendar) }
+        guard let event = next(events: events, now: now, calendar: calendar) else { return "" }
         let m = minutes(to: event, now: now)
         return m <= countdownFrom ? "\(m) min" : Clock.time(event.start, calendar)
     }

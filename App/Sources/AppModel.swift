@@ -160,6 +160,12 @@ final class AppModel: ObservableObject {
     // MARK: What the screens show
 
     var barText: String { BarText.text(events: events, now: now, calendar: calendar) }
+    /// The small calendar's top bar: no colour until the calendars may be read, red while something is still
+    /// planned today, the mosaic when nothing more is.
+    var barTop: BarArt.Top {
+        guard access == .allowed else { return .plain }
+        return BarText.nothingMoreToday(events: events, now: now, calendar: calendar) ? .free : .planned
+    }
     var barHover: String {
         access == .allowed ? BarText.hover(events: events, now: now, calendar: calendar) : "AMS Calendar Menu may not read your calendars yet"
     }
@@ -388,6 +394,8 @@ final class AppModel: ObservableObject {
 
     /// The sample panel as it looks before the Mac has allowed the calendars.
     func pretendNoAccess() { access = .notAsked }
+    /// For pictures (`--free`): a day with nothing more planned, so the menu bar item shows its mosaic top bar.
+    func pretendFreeDay() { events.removeAll { !$0.allDay && calendar.isDate($0.start, inSameDayAs: now) } }
 
     /// Puts the sample panel into a state worth a picture.
     func stage(addText: String? = nil, openEvent: String? = nil, changeEvent: String? = nil, deleteEvent: String? = nil) {

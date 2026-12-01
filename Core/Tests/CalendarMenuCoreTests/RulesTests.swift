@@ -32,11 +32,14 @@ final class RulesTests: XCTestCase {
         XCTAssertEqual(BarText.hover(events: events, now: at(30, 11, 9, 0), calendar: calendar), "Dentist \u{00B7} 14:30")
     }
 
-    func testBarShowsTheDateWhenNothingMoreComes() {
+    func testNoMoreEventsToday() {
         let allDay = event("Birthday Anna", at(30, 11, 0, 0), minutes: 24 * 60, allDay: true)
         let running = event("Dentist", at(30, 11, 14, 30))
         let tomorrow = event("Car service", at(1, 12, 8, 0))
-        XCTAssertEqual(BarText.text(events: [allDay, running, tomorrow], now: at(30, 11, 14, 45), calendar: calendar), "Mon 30")
+        // Nothing more with a time today: no text beside the small calendar, and the mosaic top bar.
+        XCTAssertEqual(BarText.text(events: [allDay, running, tomorrow], now: at(30, 11, 14, 45), calendar: calendar), "")
+        XCTAssertTrue(BarText.nothingMoreToday(events: [allDay, running, tomorrow], now: at(30, 11, 14, 45), calendar: calendar))
+        XCTAssertFalse(BarText.nothingMoreToday(events: [running], now: at(30, 11, 9, 0), calendar: calendar))
         XCTAssertEqual(BarText.hover(events: [allDay], now: at(30, 11, 9, 0), calendar: calendar), "Nothing more today")
     }
 

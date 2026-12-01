@@ -1,8 +1,8 @@
 # AMS Calendar Menu
 
-A small Mac menu bar app. It shows a small calendar with three dots and today's date and, beside it, in two small lines, the time to your next event. A click opens a panel with an add line, the month and the lists of today and tomorrow.
+A small Mac menu bar app. It shows a small calendar with three dots and today's date. Its top bar is red when something is still planned today, and beside it, in two small lines, stands the time to your next event; on a free day the top bar is a mosaic of colours and no text stands beside it. A click opens a panel with an add line, the month and the lists of today and tomorrow.
 
-It keeps no data of its own: events stay in the calendars already on the Mac (the same ones Fantastical and Apple's Calendar show). Version 0.4 (5).
+It keeps no data of its own: events stay in the calendars already on the Mac (the same ones Fantastical and Apple's Calendar show). Version 0.5 (6).
 
 ## Folders
 - `Core` holds the rules (bar text, month, lists, add line, Swedish red days) and their tests.

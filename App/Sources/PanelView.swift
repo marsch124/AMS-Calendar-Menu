@@ -524,26 +524,27 @@ struct GuideNumber: ViewModifier {
 /// The four ways the menu bar item can look, for the guide's picture.
 struct BarSampleView: View {
     let dayNumber: Int
-    private let rows: [(String, String)] = [
-        ("40 min", "In the last hour before your next event"),
-        ("14:30", "Earlier: the time it starts"),
-        ("Mon 30", "Nothing more planned today"),
-        ("", "When the menu bar is too full for the text"),
+    @Environment(\.colorScheme) private var scheme
+    private let rows: [(BarArt.Top, String, String)] = [
+        (.planned, "40 min", "In the last hour before your next event"),
+        (.planned, "14:30", "Earlier: the time it starts"),
+        (.free, "", "Nothing more planned today"),
+        (.planned, "", "When the menu bar is too full for the text"),
+        (.plain, "", "Before the Mac has allowed the calendars"),
     ]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            ForEach(rows, id: \.0) { row in
+            ForEach(rows, id: \.2) { row in
                 HStack(spacing: 10) {
                     HStack(spacing: 0) {
-                        Image(nsImage: BarArt.label(.number(dayNumber), top: BarText.lines(row.0).top, bottom: BarText.lines(row.0).bottom))
-                            .renderingMode(.template)
+                        Image(nsImage: BarArt.label(day: dayNumber, top: row.0, text: BarText.lines(row.1), dark: scheme == .dark))
                     }
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
                     .background(RoundedRectangle(cornerRadius: 6).fill(Color.primary.opacity(0.08)))
                     .frame(width: 60, alignment: .leading)
-                    Text(row.1).foregroundStyle(.secondary)
+                    Text(row.2).foregroundStyle(.secondary)
                 }
             }
         }

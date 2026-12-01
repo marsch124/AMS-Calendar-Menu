@@ -17,7 +17,7 @@ struct Release: Identifiable {
 }
 
 enum SignKind {
-    case barCalendar, barCountdown, barTime, barDate
+    case barCalendar, barCountdown, barTime, barDate, barPlain
     case todayCircle, pickedRing, redNumber, greyNumber, dots, weekNumber
     case colourBar, paleRow, inMinutes, greenLine, joinPill
     case headingToday, headingTomorrow, dayCard, buttonFull
@@ -33,12 +33,12 @@ struct GuideSign: Identifiable {
 enum Guide {
     static let parts: [GuidePart] = [
         GuidePart(id: "bar", title: "The menu bar", picture: "guide-bar", lines: [
-            "A small calendar with three dots in its top bar shows today's date number.",
-            "Beside it, the text stands in two small lines, one over the other.",
-            "In the last hour before your next event it counts the minutes, for example \"40\" over \"min\".",
-            "Earlier, it shows the start time, for example \"14:\" over \"30\".",
-            "When nothing more is planned today, it shows today's date, for example \"Mon\" over \"30\".",
-            "When the menu bar is too full for the text, only the small calendar shows.",
+            "The small calendar has three dots in its top bar and today's date number below.",
+            "A red top bar means something is still planned today.",
+            "Beside it, the text stands in two small lines: \"40\" over \"min\" in the last hour, the start time earlier, for example \"14:\" over \"30\".",
+            "A top bar in many colours means nothing more is planned today; then no text stands beside it.",
+            "When the menu bar is too full for the text, only the small calendar shows, with its red top bar.",
+            "A top bar without colour means the Mac has not allowed the calendars yet.",
             "Point at it to see the name, for example \"Dentist · 14:30 · in 40 min\"; right-click it for Settings and Quit."
         ]),
         GuidePart(id: "panel", title: "The panel", picture: "guide-panel", lines: [
@@ -95,13 +95,14 @@ enum Guide {
     ]
 
     static let signs: [GuideSign] = [
-        GuideSign(kind: .barCalendar, name: "Small calendar with three dots in the menu bar", meaning: "The app's own mark: three dots in its top bar, and today's date number below. Alone, without a text: the menu bar is too full for the text"),
+        GuideSign(kind: .barCalendar, name: "Small calendar with a red top bar", meaning: "Something is still planned today; alone, without a text: the menu bar is too full for the text"),
+        GuideSign(kind: .barDate, name: "Small calendar with a mosaic top bar", meaning: "Nothing more is planned today; no text stands beside it"),
+        GuideSign(kind: .barPlain, name: "Small calendar without colour", meaning: "The Mac has not allowed the calendars yet"),
         GuideSign(kind: .barCountdown, name: "Minutes in the menu bar, e.g. \"40\" over \"min\"", meaning: "Time until the next event, in its last hour; the text stands in two small lines"),
         GuideSign(kind: .barTime, name: "A time in the menu bar, e.g. \"14:\" over \"30\"", meaning: "When the next event starts; the text stands in two small lines"),
-        GuideSign(kind: .barDate, name: "A date in the menu bar, e.g. \"Mon\" over \"30\"", meaning: "Nothing more is planned today; the text stands in two small lines"),
         GuideSign(kind: .todayCircle, name: "Filled blue circle", meaning: "Today"),
         GuideSign(kind: .pickedRing, name: "Blue ring", meaning: "The day you picked"),
-        GuideSign(kind: .redNumber, name: "Red number", meaning: "A Sunday or a Swedish public holiday"),
+        GuideSign(kind: .redNumber, name: "Red number in the month", meaning: "A Sunday or a Swedish public holiday (not the red top bar of the menu bar)"),
         GuideSign(kind: .greyNumber, name: "Grey number", meaning: "A day of the month before or after"),
         GuideSign(kind: .dots, name: "Up to three small dots", meaning: "Events that day, in their calendar's colours"),
         GuideSign(kind: .weekNumber, name: "Number on pale blue", meaning: "The week number"),
@@ -117,6 +118,18 @@ enum Guide {
     ]
 
     static let whatsNew: [Release] = [
+        Release(version: "0.5", date: "1 Dec 2026", items: [
+            "New: the top bar of the small calendar in the menu bar now has colour. Before, the whole small calendar was plain: black by day and white at night. Now the top bar, the strip with the three dots, is filled with colour, and the three dots in it are white. The rest of the calendar (frame, two rings, date number) and the text beside it stay black by day and white at night.",
+            "New: a red top bar means something is still planned today, an event with a time that has not started yet. The red is a coral red taken from your picture. The text beside it is as before: \"40\" over \"min\" in the last hour, the start time earlier, for example \"14:\" over \"30\".",
+            "New: a top bar in many colours (a mosaic) means nothing more is planned today. That is a free day, or the evening after the last event. It is four small tiles side by side: orange-red, pink, blue and yellow, taken from your picture.",
+            "Changed: on a day with nothing more planned, no text stands beside the small calendar any more. Before, today's date stood beside it in two small lines (\"Mon\" over \"30\"), and the item was 45 points wide. Now the small calendar stands alone and the item is 26 points wide. Today's date is still the number inside the small calendar.",
+            "Changed: a small calendar alone now has two meanings, told apart by colour. A mosaic top bar: nothing more is planned today. A red top bar: something is planned, but the menu bar is too full for the text.",
+            "Changed: if the Mac has not yet allowed the app to read the calendars, the top bar has no colour: a plain top bar with the thin line under it, as in 0.4.",
+            "Changed: the mint tile of your mosaic picture is left out, because you want no teal anywhere. The mosaic has four tiles, not five.",
+            "Changed: the item no longer takes its colour from the Mac. Before, the Mac painted it. Now the app draws it and picks black or white itself, following the menu bar's look, by day and by night.",
+            "Changed: the guide part \"The menu bar\" and the signs list now tell the three small calendars apart (red top bar, mosaic top bar, no colour). The red top bar is only in the menu bar; a red number in the month is still a Sunday or a Swedish public holiday.",
+            "Nothing else changed: the drawing of the small calendar and its three dots, the two small lines and their size, the words under the pointer (\"Nothing more today\" on a free day), click and right-click, the panel, Settings, the key ⌃⌥C and the app icon are the same as in 0.4."
+        ]),
         Release(version: "0.4", date: "1 Dec 2026", items: [
             "Changed: the small calendar in the menu bar is now the app's own drawing. Before, it was Apple's plain small calendar with only the date number, and the three small dots you picked for the app icon were not there. Now it shows a page with two rings on top, three small dots in its top bar (not in a line and not the same size, at the same places as in the app icon), a thin line under the top bar, and today's date number below it.",
             "Changed: the text beside the small calendar now stands in two small, thin lines, one over the other: \"18:\" over \"00\", \"40\" over \"min\", \"Mon\" over \"30\". Before, it stood on one line in the menu bar's normal size (13 points). Now each line is 7.5 points and light, with 8.5 points between the lines.",

@@ -1,0 +1,7 @@
+AMS Calendar Menu 0.5 gives the small calendar in the menu bar a coloured top bar.
+Look at the menu bar on a day with an event still to come: the top bar is red, the three dots in it are white, and the text beside it is as before, for example "40" over "min" or "14:" over "30".
+Look at it on a free day, or after the last event: the top bar is a mosaic of four colours (orange-red, pink, blue, yellow) and no text stands beside it. The small calendar stands alone, 26 points wide, with today's date number inside.
+Check the rest of the small calendar by day and by night: frame, rings and date number are black by day and white at night, and the text beside it too.
+Check that the item is still in sight when the menu bar is full: only the small calendar shows, with its red top bar.
+Point at it: the words under the pointer are as before, and "Nothing more today" on a free day. Click opens the panel; right-click shows Settings and Quit.
+Open Settings, then How it works: "The menu bar" has seven lines, and What's new starts with 0.5.

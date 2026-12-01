@@ -220,14 +220,16 @@ struct SettingsView: View {
 /// A small drawn sample of one mark, in the colour it has in the app.
 private struct SignSample: View {
     let kind: SignKind
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         switch kind {
         case .barCalendar:
-            Image(nsImage: BarArt.mark(.number(30))).renderingMode(.template).foregroundStyle(.primary)
-        case .barCountdown: Image(nsImage: BarArt.stacked(top: "40", bottom: "min")).renderingMode(.template).foregroundStyle(.primary)
-        case .barTime: Image(nsImage: BarArt.stacked(top: "14:", bottom: "30")).renderingMode(.template).foregroundStyle(.primary)
-        case .barDate: Image(nsImage: BarArt.stacked(top: "Mon", bottom: "30")).renderingMode(.template).foregroundStyle(.primary)
+            Image(nsImage: BarArt.mark(day: 30, top: .planned, dark: scheme == .dark))
+        case .barDate: Image(nsImage: BarArt.mark(day: 30, top: .free, dark: scheme == .dark))
+        case .barPlain: Image(nsImage: BarArt.mark(day: 30, top: .plain, dark: scheme == .dark))
+        case .barCountdown: Image(nsImage: BarArt.stacked(top: "40", bottom: "min", dark: scheme == .dark))
+        case .barTime: Image(nsImage: BarArt.stacked(top: "14:", bottom: "30", dark: scheme == .dark))
         case .todayCircle:
             Text("30").font(.caption.weight(.semibold)).foregroundStyle(.white)
                 .frame(width: 22, height: 22).background(Circle().fill(Look.month))

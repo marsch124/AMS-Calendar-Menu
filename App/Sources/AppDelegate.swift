@@ -32,6 +32,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             return
         }
         model = AppModel(sample: arguments.contains("--sample"))
+        if arguments.contains("--sample") && arguments.contains("--free") { model.pretendFreeDay() }
         status = StatusItemController(model: model, openSettings: { [weak self] in self?.openSettings() })
     }
 

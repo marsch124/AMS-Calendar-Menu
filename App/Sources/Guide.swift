@@ -85,11 +85,17 @@ enum Guide {
             "A green line then tells what was changed or deleted.",
             "The change goes into your Mac's calendars, so all your devices see it."
         ]),
+        GuidePart(id: "reminders", title: "Reminder before calls", picture: "guide-reminders", lines: [
+            "Before an event with a Zoom, Teams or Meet link (10 minutes before, or the minutes you chose), the Mac shows a reminder with the name and the start time.",
+            "Press \"Join\" in the reminder to open the call; \"Show\" or a click on the reminder opens the panel at that event.",
+            "In Settings you switch it off or choose 5, 10 or 15 minutes, then press Save."
+        ]),
         GuidePart(id: "settings", title: "Settings", picture: "guide-settings", lines: [
             "Tick the calendars you want to see; unticked ones are hidden everywhere.",
             "\"New events go into\" is the calendar that Add uses.",
             "\"Open at login\" starts the app when your Mac starts.",
             "\"Key to open the panel\" shows the keys; \"Change…\" lets you press new ones, \"No key\" switches it off.",
+            "\"Reminders before calls\" has a switch and the minutes before; Save keeps your change, Cancel puts the old one back.",
             "Done closes the window; so does Escape."
         ]),
         GuidePart(id: "limits", title: "Good to know", picture: nil, lines: [
@@ -97,7 +103,7 @@ enum Guide {
             "A calendar that lives only in Fantastical is not seen.",
             "Birthdays, holidays and invitations from other people cannot be changed here.",
             "A small \"Join\" button on a row opens the video call of that event.",
-            "It has no alerts of its own; your calendar's alerts keep working.",
+            "Besides the reminder before a call, it has no alerts of its own; your calendar's alerts keep working.",
             "The Fantastical button needs Fantastical to be installed."
         ])
     ]
@@ -118,7 +124,7 @@ enum Guide {
         GuideSign(kind: .paleRow, name: "Pale row", meaning: "The event is over"),
         GuideSign(kind: .inMinutes, name: "Orange \"in 40 min\"", meaning: "The next event, in its last hour"),
         GuideSign(kind: .greenLine, name: "Green line", meaning: "What will be saved, or what was just added, changed or deleted"),
-        GuideSign(kind: .joinPill, name: "Small \"Join\" button on a row", meaning: "The event has a video call link; a click opens the call"),
+        GuideSign(kind: .joinPill, name: "Small \"Join\" button on a row or in a reminder", meaning: "The event has a video call link; a click opens the call"),
         GuideSign(kind: .barLit, name: "Small calendar lit up while you hold a mail over it", meaning: "Let go to make an event from the mail"),
         GuideSign(kind: .headingToday, name: "Orange word \"Today\"", meaning: "The list of today"),
         GuideSign(kind: .headingTomorrow, name: "Purple word, e.g. \"Tomorrow\"", meaning: "The list of tomorrow or of another day"),
@@ -127,6 +133,16 @@ enum Guide {
     ]
 
     static let whatsNew: [Release] = [
+        Release(version: "0.7 (8)", date: "1 Dec 2026", items: [
+            "New: a reminder before every event that has a video call link (Zoom, Teams, Meet, FaceTime, Webex and the others the small Join button knows). 10 minutes before the start, the Mac shows a notification with the name of the event and \"Starts at 14:30 · Home\" (24-hour clock, and the calendar it is in).",
+            "New: the reminder has two buttons. \"Join\" opens the call straight away, in its own app or in the browser. \"Show\" opens the panel with that event's details open. A click on the reminder itself also opens the panel; only the Join button joins.",
+            "New: the Mac asks once whether the app may send notifications, the first time there is a call to remind you of. If you say no, nothing else changes.",
+            "New: the app plans the reminders for the next 24 hours and plans them again whenever your calendars change, when the app starts and when the Mac wakes up. A call that moves gets its new reminder; a call you delete or take the link out of loses its reminder; one event never gets two.",
+            "New: no reminder for all-day events, for events without a video call link, for events in calendars you switched off in Settings, or for a call that starts in less time than the reminder asks for.",
+            "New: Settings has a block \"Reminders before calls\" with the switch \"Remind me before calls\" (on at first) and \"Minutes before\": 5, 10 or 15 (10 at first). A change waits for Save; Cancel puts the saved one back.",
+            "New: the guide has a part \"Reminder before calls\", the \"Join\" sign also covers the button in the reminder, and the Settings part and \"Good to know\" mention the reminder.",
+            "Unchanged: the menu bar item, the panel, adding, changing and deleting events, the key, dropping a mail, and your calendars' own alerts.",
+        ]),
         Release(version: "0.6 (7)", date: "1 Dec 2026", items: [
             "New: drag a mail onto the small calendar in the menu bar to make an event from it. This works with a mail dragged out of Apple Mail, and with a piece of text dragged out of any mail.",
             "New: while you hold the mail over the small calendar, it lights up, so you know you can let go.",

@@ -28,6 +28,7 @@ for mode in day night; do
   shot "delete-$mode" delete "${extra[@]}"
   shot "guide-bar-$mode" bar "${extra[@]}"
   shot "guide-settings-$mode" settings "${extra[@]}"
+  shot "guide-reminders-$mode" reminders "${extra[@]}"
   shot "refused-$mode" refused "${extra[@]}"
   shot "howitworks-$mode" guide "${extra[@]}"
   shot "whatsnew-$mode" whatsnew "${extra[@]}"

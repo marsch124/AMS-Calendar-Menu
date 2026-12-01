@@ -6,7 +6,7 @@ import CalendarMenuCore
 ///
 /// For pictures and screen tests it can show one of its screens in an ordinary window instead of the menu bar,
 /// always with invented events:
-///   --show panel|add|details|change|delete|mail|refused|settings|guide|whatsnew|bar   [--numbers] [--day|--night]
+///   --show panel|add|details|change|delete|mail|refused|settings|reminders|guide|whatsnew|bar   [--numbers] [--day|--night]
 @main
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var model: AppModel!
@@ -34,6 +34,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         model = AppModel(sample: arguments.contains("--sample"))
         if arguments.contains("--sample") && arguments.contains("--free") { model.pretendFreeDay() }
         status = StatusItemController(model: model, openSettings: { [weak self] in self?.openSettings() })
+        if !arguments.contains("--sample") {
+            let reminders = ReminderCenter()
+            reminders.onShow = { [weak self] id in self?.status?.showEvent(id) }
+            model.reminderCenter = reminders
+            model.syncReminders()
+        }
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { showWindow != nil }
@@ -82,6 +88,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         case "settings": content = NSHostingController(rootView: SettingsView(model: model, startTab: .settings, close: {}))
         case "guide": content = NSHostingController(rootView: SettingsView(model: model, startTab: .howItWorks, close: {}))
         case "whatsnew": content = NSHostingController(rootView: SettingsView(model: model, startTab: .whatsNew, close: {}))
+        case "reminders":
+            // The Settings row of the reminders, with a window of its own for the picture.
+            let host = NSHostingController(rootView: VStack(alignment: .leading, spacing: 6) {
+                Text("Reminders before calls").font(.headline).foregroundStyle(Look.settings)
+                ReminderRow(model: model)
+            }.padding(12).frame(width: 500))
+            host.safeAreaRegions = []
+            content = host
         case "bar":
             let host = NSHostingController(rootView: BarSampleView(dayNumber: model.dayNumber))
             host.safeAreaRegions = []

@@ -65,6 +65,12 @@ final class AppModel: ObservableObject {
     private var watchers: [NSObjectProtocol] = []
     private let defaults = UserDefaults.standard
     private static let hiddenKey = "hiddenCalendarIDs", usualKey = "usualCalendarID", panelKeyKey = "panelKey"
+    private static let remindOnKey = "remindBeforeCalls", remindMinutesKey = "remindMinutesBefore"
+    /// The reminders before video calls; set by the app. Nil in pictures and screen tests.
+    var reminderCenter: ReminderCenter?
+    /// "Remind me before calls" (on at first) and how many minutes before (10 at first), as saved.
+    @Published private(set) var remindOn = true
+    @Published private(set) var remindMinutes = Reminders.standardMinutes
 
     init(sample: Bool = false) {
         self.sample = sample
@@ -84,6 +90,9 @@ final class AppModel: ObservableObject {
         }
         let store = CalendarStore()
         self.store = store
+        remindOn = defaults.object(forKey: Self.remindOnKey) as? Bool ?? true
+        let savedMinutes = defaults.integer(forKey: Self.remindMinutesKey)
+        remindMinutes = Reminders.choices.contains(savedMinutes) ? savedMinutes : Reminders.standardMinutes
         if let data = defaults.data(forKey: Self.panelKeyKey) {
             // Saved empty = "No key".
             panelKey = try? JSONDecoder().decode(KeyCombo.self, from: data)
@@ -98,6 +107,7 @@ final class AppModel: ObservableObject {
         let center = NotificationCenter.default
         watchers.append(NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
             self?.tick()
+            self?.syncReminders()
             self?.scheduleMinuteTimer()
         })
         watchers.append(center.addObserver(forName: .NSCalendarDayChanged, object: nil, queue: .main) { [weak self] _ in self?.tick() })
@@ -113,7 +123,7 @@ final class AppModel: ObservableObject {
     func refresh() {
         guard let store else { return }
         access = store.access
-        guard access == .allowed else { calendars = []; events = []; return }
+        guard access == .allowed else { calendars = []; events = []; syncReminders(); return }
         calendars = store.calendars()
         let saved = defaults.string(forKey: Self.usualKey)
         let addable = addableCalendars
@@ -129,6 +139,35 @@ final class AppModel: ObservableObject {
             for event in store.events(in: interval, hidden: hidden) { found[event.id] = event }
         }
         events = found.values.sorted { ($0.start, $0.title) < ($1.start, $1.title) }
+        syncReminders()
+    }
+
+    /// Puts the reminders for the next day on the Mac (or takes them all away when the setting is off or the
+    /// calendars are not allowed). Read on its own, so a month the panel is showing does not matter.
+    func syncReminders() {
+        guard let store, let center = reminderCenter else { return }
+        guard remindOn, access == .allowed else { center.sync([]); return }
+        let from = Date()
+        let span = DateInterval(start: from, duration: Reminders.horizon + 3600)
+        let plan = Reminders.plan(events: store.events(in: span, hidden: hidden), now: from, minutesBefore: remindMinutes, calendar: calendar)
+        center.sync(plan)
+    }
+
+    /// Settings › Reminders › Save.
+    func setReminders(on: Bool, minutes: Int) {
+        remindOn = on
+        remindMinutes = Reminders.choices.contains(minutes) ? minutes : Reminders.standardMinutes
+        defaults.set(remindOn, forKey: Self.remindOnKey)
+        defaults.set(remindMinutes, forKey: Self.remindMinutesKey)
+        syncReminders()
+    }
+
+    /// A click on "Show" in a reminder: today's list with that event's details open.
+    func showEvent(_ id: String) {
+        pickedDay = nil
+        shownMonth = MonthGrid.firstDay(of: now, calendar: calendar)
+        refresh()
+        openEventID = id
     }
 
     private func neededStretches() -> [DateInterval] {

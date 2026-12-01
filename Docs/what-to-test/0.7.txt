@@ -1,0 +1,8 @@
+AMS Calendar Menu 0.7 reminds you before a video call.
+Open Settings and look at "Reminders before calls": the switch "Remind me before calls" is on, "Minutes before" shows 10. Choose 5 or 15 and Cancel and Save appear; Cancel puts it back, Save keeps it.
+Make a calendar event that starts about 12 minutes from now and has a Zoom link as its place or link. Within a minute the Mac asks once whether the app may send notifications: allow it.
+About 10 minutes before the start, a notification comes with the name of the event and "Starts at 14:30 · Home" (its start and calendar).
+Press "Join" in the notification: the call opens, and the panel stays closed. Press "Show" (or click the notification): the panel opens with that event's details open.
+Change the event's time or delete it: the old reminder does not come. An event without a link, or an all-day event, gets no reminder.
+Switch "Remind me before calls" off, press Save: no reminder comes any more.
+Open Settings, then How it works: there is a part "Reminder before calls", and What's new starts with 0.7 (8).

@@ -97,6 +97,8 @@ struct SettingsView: View {
                 .accessibilityIdentifier("settingsUsualCalendar")
                 heading("Key to open the panel")
                 KeyRow(model: model)
+                heading("Reminders before calls")
+                ReminderRow(model: model)
                 heading("Open at login")
                 Toggle("Open AMS Calendar Menu when I log in", isOn: Binding(get: { model.openAtLogin }, set: { model.setOpenAtLogin($0) }))
                     .toggleStyle(.switch)
@@ -364,5 +366,52 @@ private struct KeyRow: View {
         proposed = nil
         hint = nil
         model.setPanelKey(combo)
+    }
+}
+
+
+/// "Remind me before calls" and "Minutes before": changes wait until Save; Cancel puts the saved ones back.
+struct ReminderRow: View {
+    @ObservedObject var model: AppModel
+    @State private var on: Bool
+    @State private var minutes: Int
+
+    init(model: AppModel) {
+        self.model = model
+        _on = State(initialValue: model.remindOn)
+        _minutes = State(initialValue: model.remindMinutes)
+    }
+
+    private var changed: Bool { on != model.remindOn || minutes != model.remindMinutes }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Toggle("Remind me before calls", isOn: $on)
+                .toggleStyle(.switch)
+                .accessibilityIdentifier("remindSwitch")
+            HStack(spacing: 8) {
+                Text("Minutes before")
+                Picker("", selection: $minutes) {
+                    ForEach(Reminders.choices, id: \.self) { Text("\($0)").tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .frame(width: 140)
+                .disabled(!on)
+                .accessibilityIdentifier("remindMinutes")
+                Spacer(minLength: 0)
+                if changed {
+                    Button { on = model.remindOn; minutes = model.remindMinutes } label: { Text("Cancel").frame(width: 70) }
+                        .buttonStyle(SideButtonStyle(color: Look.settings))
+                        .accessibilityIdentifier("remindCancel")
+                    Button { model.setReminders(on: on, minutes: minutes) } label: { Text("Save").frame(width: 70) }
+                        .buttonStyle(MainButtonStyle(color: Look.settings))
+                        .accessibilityIdentifier("remindSave")
+                }
+            }
+            Text("A reminder comes before an event with a Zoom, Teams or Meet link, with a Join button.")
+                .font(.callout).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 }

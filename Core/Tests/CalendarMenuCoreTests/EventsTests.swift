@@ -64,3 +64,36 @@ final class EventsTests: XCTestCase {
         XCTAssertFalse(KeyCombo(keyCode: 8, key: "C", shift: true).isUsable)
     }
 }
+
+/// The reminder before a call: which events, when it goes off. Every name and link is invented.
+final class RemindersTests: XCTestCase {
+    func testOnlyCallsThatStartLaterGetAReminderTenMinutesBefore() {
+        let calendar = Clock.calendar(timeZone: TimeZone(identifier: "Europe/Stockholm")!)
+        func at(_ hour: Int, _ minute: Int = 0, day: Int = 30) -> Date {
+            calendar.date(from: DateComponents(year: 2026, month: 11, day: day, hour: hour, minute: minute))!
+        }
+        func event(_ name: String, _ start: Date, link: String? = "https://zoom.us/j/5550001111", allDay: Bool = false) -> DayEvent {
+            DayEvent(id: name + "-1", title: name, start: start, end: start.addingTimeInterval(1800), allDay: allDay,
+                     calendarName: "Home", link: link)
+        }
+        let now = at(13, 50)
+        let events = [
+            event("Later call", at(16)),
+            event("No link", at(15), link: nil),
+            event("All day call", at(0), allDay: true),
+            event("Running call", at(13)),
+            event("Inside the window", at(13, 55)),
+            event("Exactly ten", at(14)),
+            event("Long ago", at(23, 0, day: 1)),
+            event("Far away", at(14, 0, day: 2)),
+        ]
+        let plan = Reminders.plan(events: events, now: now, minutesBefore: 10, calendar: calendar)
+        XCTAssertEqual(plan.map(\.title), ["Later call"])
+        XCTAssertEqual(plan.first?.fire, at(15, 50))
+        XCTAssertEqual(plan.first?.id, "call-Later call-1")
+        XCTAssertEqual(plan.first?.body, "Starts at 16:00 \u{00B7} Home")
+        // Five minutes before: the call at 14:00 is just outside the window of 13:55.
+        let five = Reminders.plan(events: events, now: now, minutesBefore: 5, calendar: calendar).map(\.title)
+        XCTAssertEqual(five, ["Exactly ten", "Later call"])
+    }
+}

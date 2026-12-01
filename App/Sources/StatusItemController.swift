@@ -212,6 +212,12 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         popover.contentViewController?.view.window?.makeKey()
     }
 
+    /// "Show" in a reminder: the panel opens with that event's details.
+    func showEvent(_ id: String) {
+        if !popover.isShown { toggle() }
+        model.showEvent(id)
+    }
+
     // MARK: A mail dropped on the item
 
     func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {

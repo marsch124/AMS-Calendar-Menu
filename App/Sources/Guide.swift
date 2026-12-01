@@ -33,13 +33,13 @@ struct GuideSign: Identifiable {
 enum Guide {
     static let parts: [GuidePart] = [
         GuidePart(id: "bar", title: "The menu bar", picture: "guide-bar", lines: [
-            "A small calendar shows today's date number.",
-            "Beside it stands \"40 min\" in the last hour before your next event.",
-            "Earlier, it shows the start time, for example \"14:30\".",
-            "When nothing more is planned today, it shows today's date.",
+            "A small calendar with three dots in its top bar shows today's date number.",
+            "Beside it, the text stands in two small lines, one over the other.",
+            "In the last hour before your next event it counts the minutes, for example \"40\" over \"min\".",
+            "Earlier, it shows the start time, for example \"14:\" over \"30\".",
+            "When nothing more is planned today, it shows today's date, for example \"Mon\" over \"30\".",
             "When the menu bar is too full for the text, only the small calendar shows.",
-            "Point at it to see the name, for example \"Dentist · 14:30 · in 40 min\".",
-            "Right-click it for Settings and Quit."
+            "Point at it to see the name, for example \"Dentist · 14:30 · in 40 min\"; right-click it for Settings and Quit."
         ]),
         GuidePart(id: "panel", title: "The panel", picture: "guide-panel", lines: [
             "1 Type a line and press Add to put a new event in your calendar.",
@@ -95,10 +95,10 @@ enum Guide {
     ]
 
     static let signs: [GuideSign] = [
-        GuideSign(kind: .barCalendar, name: "Small calendar in the menu bar", meaning: "The app, with today's date number. Alone, without a text: the menu bar is too full for the text"),
-        GuideSign(kind: .barCountdown, name: "Minutes in the menu bar, e.g. \"40 min\"", meaning: "Time until the next event, in its last hour"),
-        GuideSign(kind: .barTime, name: "A time in the menu bar, e.g. \"14:30\"", meaning: "When the next event starts"),
-        GuideSign(kind: .barDate, name: "A date in the menu bar, e.g. \"Mon 30\"", meaning: "Nothing more is planned today"),
+        GuideSign(kind: .barCalendar, name: "Small calendar with three dots in the menu bar", meaning: "The app's own mark: three dots in its top bar, and today's date number below. Alone, without a text: the menu bar is too full for the text"),
+        GuideSign(kind: .barCountdown, name: "Minutes in the menu bar, e.g. \"40\" over \"min\"", meaning: "Time until the next event, in its last hour; the text stands in two small lines"),
+        GuideSign(kind: .barTime, name: "A time in the menu bar, e.g. \"14:\" over \"30\"", meaning: "When the next event starts; the text stands in two small lines"),
+        GuideSign(kind: .barDate, name: "A date in the menu bar, e.g. \"Mon\" over \"30\"", meaning: "Nothing more is planned today; the text stands in two small lines"),
         GuideSign(kind: .todayCircle, name: "Filled blue circle", meaning: "Today"),
         GuideSign(kind: .pickedRing, name: "Blue ring", meaning: "The day you picked"),
         GuideSign(kind: .redNumber, name: "Red number", meaning: "A Sunday or a Swedish public holiday"),
@@ -117,6 +117,17 @@ enum Guide {
     ]
 
     static let whatsNew: [Release] = [
+        Release(version: "0.4", date: "1 Dec 2026", items: [
+            "Changed: the small calendar in the menu bar is now the app's own drawing. Before, it was Apple's plain small calendar with only the date number, and the three small dots you picked for the app icon were not there. Now it shows a page with two rings on top, three small dots in its top bar (not in a line and not the same size, at the same places as in the app icon), a thin line under the top bar, and today's date number below it.",
+            "Changed: the text beside the small calendar now stands in two small, thin lines, one over the other: \"18:\" over \"00\", \"40\" over \"min\", \"Mon\" over \"30\". Before, it stood on one line in the menu bar's normal size (13 points). Now each line is 7.5 points and light, with 8.5 points between the lines.",
+            "Changed: the size, weight and line spacing are exactly those of the time in AMS Mail Menu, so the two items look like a pair side by side.",
+            "Changed: a time is split after its colon; any other text is split at its first space.",
+            "Changed: the item is narrower. With \"18:00\" it was 73 points wide; now it is 43 points. The small calendar alone is 27 points, as before. So the text costs 16 points of menu bar, before 46.",
+            "Changed: because the text takes less room, it fits far more often in a full menu bar, and the small calendar stays alone less often. The rule is the same: with too little room, only the small calendar shows, and the text comes back by itself.",
+            "Changed: the whole item is now one picture, painted by the Mac in the menu bar's own colour, so it is right by day and by night.",
+            "Fixed: you asked \"Why do I not see the new icon?\". The three dots had gone only into the app icon, not into the menu bar. Now they are in the menu bar too. The app icon itself is unchanged; it shows one dot for today where the menu bar shows the date number.",
+            "Nothing else changed: what the text says and when (minutes in the last hour, the start time earlier, the date on a free day), the words under the pointer, click and right-click, the panel, Settings, the key ⌃⌥C and the app icon are the same as in 0.3."
+        ]),
         Release(version: "0.3", date: "1 Dec 2026", items: [
             "New: when the app is already running and you open it again, the panel now opens. This works from Alfred, from Spotlight, from the Finder, from AMS Apps Overview, and from a key on AMS Deck Mate that opens this app. Before, opening the app again did nothing at all.",
             "New: if the panel is already open, opening the app again closes it. It does the same as the keys ⌃⌥C.",

@@ -224,13 +224,10 @@ private struct SignSample: View {
     var body: some View {
         switch kind {
         case .barCalendar:
-            ZStack {
-                Image(systemName: "calendar").font(.title3).foregroundStyle(.primary)
-                Text("30").font(.caption2.weight(.bold)).offset(y: 2)
-            }
-        case .barCountdown: Text("40 min").font(.caption)
-        case .barTime: Text("14:30").font(.caption)
-        case .barDate: Text("Mon 30").font(.caption)
+            Image(nsImage: BarArt.mark(.number(30))).renderingMode(.template).foregroundStyle(.primary)
+        case .barCountdown: Image(nsImage: BarArt.stacked(top: "40", bottom: "min")).renderingMode(.template).foregroundStyle(.primary)
+        case .barTime: Image(nsImage: BarArt.stacked(top: "14:", bottom: "30")).renderingMode(.template).foregroundStyle(.primary)
+        case .barDate: Image(nsImage: BarArt.stacked(top: "Mon", bottom: "30")).renderingMode(.template).foregroundStyle(.primary)
         case .todayCircle:
             Text("30").font(.caption.weight(.semibold)).foregroundStyle(.white)
                 .frame(width: 22, height: 22).background(Circle().fill(Look.month))

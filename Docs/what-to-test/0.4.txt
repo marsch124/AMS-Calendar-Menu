@@ -1,0 +1,8 @@
+AMS Calendar Menu 0.4 draws the menu bar item new: the app's own small calendar with three dots, and a small text in two lines.
+Look at the menu bar. The small calendar has two rings on top, three small dots in its top bar, and today's date number below. It is 27 points wide alone, 43 with a text.
+Look at the text beside it. It stands in two small thin lines, for example "18:" over "00", or "40" over "min" in the last hour before an event.
+Look at it next to AMS Mail Menu. The two must look like a pair, the same small size and the same line distance.
+Check that the item is in sight, not hidden behind the notch, also when the menu bar is full.
+Check it by day and by night: the picture must have the menu bar's own colour in both.
+Point at it: the words under the pointer are as before. Click opens the panel; right-click shows Settings and Quit.
+Open Settings, then How it works: "The menu bar" has seven lines, and What's new starts with 0.4.

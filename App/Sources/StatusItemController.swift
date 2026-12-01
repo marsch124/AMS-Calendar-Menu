@@ -3,8 +3,9 @@ import Combine
 import SwiftUI
 import CalendarMenuCore
 
-/// The item in the menu bar: a small calendar with today's date and one short text beside it
-/// ("40 min", "14:30" or "Mon 30"); in a menu bar too full for the text, the small calendar alone.
+/// The item in the menu bar: the small calendar of the app icon (three dots in its top bar, today's date number below)
+/// and one short text beside it in two small lines ("40" over "min", "14:" over "30", "Mon" over "30");
+/// in a menu bar too full for the text, the small calendar alone.
 /// A click opens the panel; a right-click opens a short menu.
 final class StatusItemController: NSObject, NSPopoverDelegate {
     private var item: NSStatusItem!
@@ -13,6 +14,8 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
     private let openSettingsAction: () -> Void
     private var bag = Set<AnyCancellable>()
     private var drawnKey = ""
+    /// Whether the item shows its text right now (false: the small calendar alone).
+    private var showsText = false
     private var placeTimer: Timer?
     /// Since when the item has been out of sight (nil while it is seen).
     private var unseenSince: Date?
@@ -68,20 +71,10 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
             button.target = self
             button.action = #selector(clicked)
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
-            button.imagePosition = .imageLeading
-            button.font = NSFont.monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
+            // The small calendar and the text are one picture (BarArt.label); the button has no title of its own.
+            button.imagePosition = .imageOnly
             button.setAccessibilityIdentifier("calendarMenuStatusItem")
         }
-    }
-
-    /// The small calendar with the day's number: Apple's own symbol, as a template so the Mac colours it for day and night.
-    static func image(day: Int) -> NSImage {
-        let config = NSImage.SymbolConfiguration(pointSize: 15, weight: .regular)
-        let symbol = NSImage(systemSymbolName: "\(day).calendar", accessibilityDescription: "Calendar")
-            ?? NSImage(systemSymbolName: "calendar", accessibilityDescription: "Calendar")
-        let image = symbol?.withSymbolConfiguration(config) ?? NSImage()
-        image.isTemplate = true
-        return image
     }
 
     private func redraw(force: Bool) {
@@ -93,9 +86,9 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         button.toolTip = model.barHover
         guard force || key != drawnKey else { return }
         drawnKey = key
-        button.image = Self.image(day: model.dayNumber)
-        button.title = text.isEmpty ? "" : " " + text
-        button.imagePosition = text.isEmpty ? .imageOnly : .imageLeading
+        let lines = BarText.lines(text)
+        button.image = BarArt.label(.number(model.dayNumber), top: lines.top, bottom: lines.bottom)
+        showsText = !text.isEmpty
     }
 
     /// Whether the menu bar has room for the text beside the small calendar.
@@ -104,14 +97,15 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
     private func textFits(_ text: String, in button: NSStatusBarButton) -> Bool {
         if squeezedUntil.map({ Date() < $0 }) == true { return false }
         guard let screen = button.window?.screen ?? NSScreen.main, let right = screen.auxiliaryTopRightArea else { return true }
-        let font = button.font ?? NSFont.systemFont(ofSize: NSFont.systemFontSize)
-        let textWidth = Double(((" " + text) as NSString).size(withAttributes: [.font: font]).width) + 4
+        // How much wider the two small lines make the item: the room before them and their own width.
+        let lines = BarText.lines(text)
+        let textWidth = Double(BarArt.gap + BarArt.stacked(top: lines.top, bottom: lines.bottom).size.width)
         guard let leftmost = Self.leftmostItem(on: screen) else { return true }
         // How much wider the item gets: nothing while it already shows a text, the text's width while it shows
         // only the small calendar, and its whole width while it is not in the bar yet (or out of sight).
         let inSight = button.window?.occlusionState.contains(.visible) == true
         let extra: Double
-        if !inSight { extra = 26 + textWidth } else if button.title.isEmpty { extra = textWidth } else { extra = 0 }
+        if !inSight { extra = BarArt.aloneWidth + textWidth } else if !showsText { extra = textWidth } else { extra = 0 }
         return BarPlace.hasRoom(leftmost: leftmost, limit: Double(right.minX), extra: extra)
     }
 
@@ -135,7 +129,7 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         let visible = item.button?.window?.occlusionState.contains(.visible) == true
         if visible { unseenSince = nil } else if unseenSince == nil { unseenSince = Date() }
         // Out of sight with its text for 10 seconds: the bar got fuller. Only the small calendar for the next 10 minutes.
-        if !visible, item.button?.title.isEmpty == false, let since = unseenSince, Date().timeIntervalSince(since) >= BarPlace.patience {
+        if !visible, showsText, let since = unseenSince, Date().timeIntervalSince(since) >= BarPlace.patience {
             squeezedUntil = Date().addingTimeInterval(600)
             unseenSince = nil
         }

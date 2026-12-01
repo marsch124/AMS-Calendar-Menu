@@ -535,15 +535,14 @@ struct BarSampleView: View {
         VStack(alignment: .leading, spacing: 8) {
             ForEach(rows, id: \.0) { row in
                 HStack(spacing: 10) {
-                    HStack(spacing: 4) {
-                        Image(nsImage: StatusItemController.image(day: dayNumber))
+                    HStack(spacing: 0) {
+                        Image(nsImage: BarArt.label(.number(dayNumber), top: BarText.lines(row.0).top, bottom: BarText.lines(row.0).bottom))
                             .renderingMode(.template)
-                        if !row.0.isEmpty { Text(row.0).monospacedDigit() }
                     }
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
                     .background(RoundedRectangle(cornerRadius: 6).fill(Color.primary.opacity(0.08)))
-                    .frame(width: 92, alignment: .leading)
+                    .frame(width: 60, alignment: .leading)
                     Text(row.1).foregroundStyle(.secondary)
                 }
             }

@@ -1,4 +1,4 @@
-# AMS Calendar Menu 0.3 (4): specification
+# AMS Calendar Menu 0.4 (5): specification
 
 Mac menu bar app. It shows the next event and a small panel with the month and the lists of today and tomorrow. It replaces the menu bar icon of Fantastical for its owner. All example values in this file are invented.
 
@@ -8,7 +8,12 @@ Mac menu bar app. It shows the next event and a small panel with the month and t
 - Reads, adds, changes and deletes events through Apple's EventKit with full calendar access.
 
 ## 2. The menu bar item
-- A small calendar showing today's date number, and beside it ONE short text.
+- A small calendar showing today's date number, and beside it ONE short text in two small lines.
+- The whole item is ONE picture (`BarArt.label`), a template image: the Mac paints it in the menu bar's own colour, day and night.
+- The small calendar is the app icon's own drawing, on the 24 grid (one step = 0.92 points, line weight 1.15 points, the picture is 18 points tall): a page with two rings on top, three small dots in its top bar, a line under the top bar at y 11, and today's date number below it in 7-point semibold. The dots, on purpose not in a line and not the same size, sit at (10.0, 8.75, r 0.78), (12.1, 8.2, r 0.85) and (14.05, 8.95, r 0.74), the same places as in the app icon. The app icon itself shows one dot for today where the menu bar shows the date number.
+- The text stands in two lines, one over the other: 7.5 points, light, monospaced digits, lines 8.5 points apart, the same size, weight and spacing as the time in AMS Mail Menu, so the two look like a pair. A time splits after its colon ("18:" over "00"); any other text splits at its first space ("40" over "min", "Mon" over "30") (`BarText.lines` in Core, test `testTheBarTextInTwoLines`).
+- Between the small calendar and the text: 3 points of room.
+- Widths: 43 points with a text (0.3: 73 with "18:00"), 27 points with the small calendar alone. The text costs 16 points (0.3: 46).
 - The next event is the earliest event of today that has a time and starts after now. Ties go to the shorter title in alphabetical order.
 - All-day events never count. An event that is already running does not count; the bar looks ahead to the next start. An event of another day never counts.
 - Minutes = time to the start, rounded up, never less than 1.
@@ -21,8 +26,8 @@ Mac menu bar app. It shows the next event and a small panel with the month and t
 - If the item is out of sight for 10 seconds and its saved place is above 1000 (the far-left group, behind the notch), it is moved back to its starting place (447 from the right end of the screen).
 
 ### A full menu bar
-- On a Mac with a notch the menu bar ends at the notch. A text beside the small calendar moves every item on its left towards the notch; when the leftmost one would end up behind it, the Mac hides an item, often this one.
-- So before it shows a text, the app measures: the left edge of the leftmost item in sight, minus the width of the text, must stay at least 2 points right of where the room beside the notch begins (`BarPlace.hasRoom`). If not, only the small calendar shows. The words are still under the pointer and in the panel.
+- On a Mac with a notch the menu bar ends at the notch. A text beside the small calendar (16 points since 0.4, 46 before) moves every item on its left towards the notch; when the leftmost one would end up behind it, the Mac hides an item, often this one.
+- So before it shows a text, the app measures: the left edge of the leftmost item in sight, minus the room the text needs (3 points plus the width of its two lines, about 13), must stay at least 2 points right of where the room beside the notch begins (`BarPlace.hasRoom`, `StatusItemController.textFits`). An item not in sight counts its whole width (27 plus that). If not, only the small calendar shows. The words are still under the pointer and in the panel.
 - It looks again every 5 seconds and with every change, so the text comes back by itself when there is room.
 - If the Mac hides the item anyway while it shows a text (for 10 seconds), the app shows only the small calendar for the next 10 minutes.
 - A screen without a notch always has room.
@@ -153,10 +158,10 @@ Calendar colours (bars, dots) are the calendar's own. The main button of a scree
 ## 11. Signs in this app
 | Sign | Meaning |
 |---|---|
-| Small calendar in the menu bar | The app, with today's date number. Alone, without a text: the menu bar is too full for the text |
-| Minutes in the menu bar, "40 min" | Time until the next event, in its last hour |
-| A time in the menu bar, "14:30" | When the next event starts |
-| A date in the menu bar, "Mon 30" | Nothing more is planned today |
+| Small calendar with three dots in the menu bar | The app's own mark: three dots in its top bar, and today's date number below. Alone, without a text: the menu bar is too full for the text |
+| Minutes in the menu bar, "40" over "min" | Time until the next event, in its last hour; the text stands in two small lines |
+| A time in the menu bar, "14:" over "30" | When the next event starts; the text stands in two small lines |
+| A date in the menu bar, "Mon" over "30" | Nothing more is planned today; the text stands in two small lines |
 | Filled blue circle | Today |
 | Blue ring | The day you picked |
 | Red number | A Sunday or a Swedish public holiday |
@@ -182,7 +187,7 @@ Calendar colours (bars, dots) are the calendar's own. The main button of a scree
 
 ## 13. What is tested
 Core rule tests (`swift test --package-path Core`):
-- Bar text: countdown threshold, start time, date, all-day and running events, hover text.
+- Bar text: countdown threshold, start time, date, all-day and running events, hover text, the two lines (`testTheBarTextInTwoLines`). The Core package has 36 tests.
 - Month: Monday first, week numbers, grey days, red days, today.
 - Lists: ordering, headings, time labels, over, countdown, dots, details line.
 - Add line: English and Swedish words, dates, times, ranges, defaults, preview.
@@ -198,3 +203,4 @@ Core rule tests (`swift test --package-path Core`):
 - 0.1.1 (2), 30 Nov 2026: App icon: three small dots in the top bar (his wish), not in line and not the same size; top bar a little taller. No other change.
 - 0.2 (3), 30 Nov 2026: A key (⌃⌥C by default) opens the panel from anywhere, with the cursor in the add line; Settings block "Key to open the panel". Change and Delete right in the details (page "Change event", repeating events ask "Only this one" or later ones, green line reports it); no Change/Delete for read-only calendars and others' invitations. "Join" button on rows with a video call link, and a "<service> call" line in the details. Guide, signs and What's new updated. New look of the panel (his pick 3 of 4 in one picture): today first on a soft card, then tomorrow, then the month; thin type and thin lines; "Settings..." in small type.
 - 0.3 (4), 1 Dec 2026: Opening the running app again toggles the panel (reopen event, same toggle as the key and the status item click); a fresh start does not open it. Guide line in "The panel" and What's new updated; no new screen, mark or colour.
+- 0.4 (5), 1 Dec 2026: Menu bar item redrawn as one picture (`BarArt.label`): the app icon's small calendar with three dots in its top bar and today's date number; the text in two small light lines (7.5 points, 8.5 apart, like AMS Mail Menu). Width 43 points with text (before 73), 27 alone; the text costs 16 points (before 46). Room check measures with the new widths. What the text says, hover, clicks, panel, Settings, key and app icon unchanged. Guide, signs and What's new updated.

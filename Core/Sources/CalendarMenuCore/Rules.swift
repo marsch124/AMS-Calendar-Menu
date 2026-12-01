@@ -26,6 +26,19 @@ public enum BarText {
         return m <= countdownFrom ? "\(m) min" : Clock.time(event.start, calendar)
     }
 
+    /// The bar text as two small lines, one over the other: "14:" over "30", "40" over "min", "Mon" over "30".
+    /// A time splits after its colon (the colon stays on the top line); other texts split at their first space.
+    /// A text with neither stays on the top line alone.
+    public static func lines(_ text: String) -> (top: String, bottom: String) {
+        if let colon = text.firstIndex(of: ":") {
+            return (String(text[...colon]), String(text[text.index(after: colon)...]))
+        }
+        if let space = text.firstIndex(of: " ") {
+            return (String(text[..<space]), String(text[text.index(after: space)...]))
+        }
+        return (text, "")
+    }
+
     /// The words under the pointer: "Dentist · 14:30 · in 40 min", "Dentist · 14:30", or "Nothing more today".
     public static func hover(events: [DayEvent], now: Date, calendar: Calendar) -> String {
         guard let event = next(events: events, now: now, calendar: calendar) else { return "Nothing more today" }

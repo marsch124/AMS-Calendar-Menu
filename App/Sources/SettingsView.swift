@@ -375,20 +375,26 @@ struct ReminderRow: View {
     @ObservedObject var model: AppModel
     @State private var on: Bool
     @State private var minutes: Int
+    @State private var atStart: Bool
 
     init(model: AppModel) {
         self.model = model
         _on = State(initialValue: model.remindOn)
         _minutes = State(initialValue: model.remindMinutes)
+        _atStart = State(initialValue: model.remindAtStart)
     }
 
-    private var changed: Bool { on != model.remindOn || minutes != model.remindMinutes }
+    private var changed: Bool { on != model.remindOn || minutes != model.remindMinutes || atStart != model.remindAtStart }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Toggle("Remind me before calls", isOn: $on)
                 .toggleStyle(.switch)
                 .accessibilityIdentifier("remindSwitch")
+            Toggle("Also when it starts", isOn: $atStart)
+                .toggleStyle(.switch)
+                .disabled(!on)
+                .accessibilityIdentifier("remindAtStartSwitch")
             HStack(spacing: 8) {
                 Text("Minutes before")
                 Picker("", selection: $minutes) {
@@ -401,15 +407,15 @@ struct ReminderRow: View {
                 .accessibilityIdentifier("remindMinutes")
                 Spacer(minLength: 0)
                 if changed {
-                    Button { on = model.remindOn; minutes = model.remindMinutes } label: { Text("Cancel").frame(width: 70) }
+                    Button { on = model.remindOn; minutes = model.remindMinutes; atStart = model.remindAtStart } label: { Text("Cancel").frame(width: 70) }
                         .buttonStyle(SideButtonStyle(color: Look.settings))
                         .accessibilityIdentifier("remindCancel")
-                    Button { model.setReminders(on: on, minutes: minutes) } label: { Text("Save").frame(width: 70) }
+                    Button { model.setReminders(on: on, minutes: minutes, atStart: atStart) } label: { Text("Save").frame(width: 70) }
                         .buttonStyle(MainButtonStyle(color: Look.settings))
                         .accessibilityIdentifier("remindSave")
                 }
             }
-            Text("A reminder comes before an event with a Zoom, Teams or Meet link, with a Join button.")
+            Text("A reminder comes before an event with a Zoom, Teams or Meet link, with a Join button; \"Also when it starts\" adds a second one at the start time.")
                 .font(.callout).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }

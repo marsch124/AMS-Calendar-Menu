@@ -5,6 +5,7 @@ import CalendarMenuCore
 /// The reminders before video calls, as the Mac's own notifications.
 /// It keeps the Mac's list of waiting reminders equal to the plan the rules made (`Reminders.plan`):
 /// new ones are added, ones whose event moved, was deleted or lost its link are taken away.
+/// A second one comes at the start time ("Starts now") with the same buttons.
 /// A reminder has two buttons: "Join" opens the call, "Show" opens the panel at the event; a click on the reminder itself opens the panel.
 final class ReminderCenter: NSObject, UNUserNotificationCenterDelegate {
     static let categoryID = "callReminder"
@@ -45,7 +46,7 @@ final class ReminderCenter: NSObject, UNUserNotificationCenterDelegate {
         let wanted = Dictionary(plan.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         center.getPendingNotificationRequests { [weak self] pending in
             guard let self else { return }
-            let ours = pending.filter { $0.identifier.hasPrefix(Reminders.idPrefix) }
+            let ours = pending.filter { id in Reminders.prefixes.contains { id.identifier.hasPrefix($0) } }
             let stale = ours.map(\.identifier).filter { wanted[$0] == nil }
             if !stale.isEmpty { self.center.removePendingNotificationRequests(withIdentifiers: stale) }
             let calendar = Clock.calendar()
@@ -60,7 +61,7 @@ final class ReminderCenter: NSObject, UNUserNotificationCenterDelegate {
                 content.body = reminder.body
                 content.sound = .default
                 content.categoryIdentifier = Self.categoryID
-                content.userInfo = ["join": reminder.join.absoluteString, "event": String(reminder.id.dropFirst(Reminders.idPrefix.count))]
+                content.userInfo = ["join": reminder.join.absoluteString, "event": Reminders.eventID(of: reminder.id)]
                 let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
                 self.center.add(UNNotificationRequest(identifier: reminder.id, content: content, trigger: trigger))
             }

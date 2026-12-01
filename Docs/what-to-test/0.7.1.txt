@@ -1,0 +1,6 @@
+AMS Calendar Menu 0.7.1 adds a second notification when a call starts.
+Open Settings and look at "Reminders before calls": under "Remind me before calls" there is a new switch "Also when it starts", on at first. Switch it off and Cancel and Save appear; Cancel puts it back, Save keeps it.
+Make a calendar event that starts about 12 minutes from now and has a Zoom link. About 10 minutes before, the reminder comes as before. At the start time a second notification comes with the name of the event and "Starts now · Home" (the calendar).
+Press "Join" in the "Starts now" notification: the call opens. "Show" (or a click on it) opens the panel at that event.
+Change the event's time or delete it: neither old notification comes. Switch "Also when it starts" off and press Save: only the one before comes. Switch "Remind me before calls" off: none comes, and the second switch is greyed.
+Open Settings, then What's new: it starts with 0.7.1 (9); How it works, "Reminder before calls", has one more line.

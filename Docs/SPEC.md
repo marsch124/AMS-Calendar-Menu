@@ -216,6 +216,7 @@ Core rule tests (`swift test --package-path Core`):
 - 0.4 (5), 1 Dec 2026: Menu bar item redrawn as one picture (`BarArt.label`): the app icon's small calendar with three dots in its top bar and today's date number; the text in two small light lines (7.5 points, 8.5 apart, like AMS Mail Menu). Width 43 points with text (before 73), 27 alone; the text costs 16 points (before 46). Room check measures with the new widths. What the text says, hover, clicks, panel, Settings, key and app icon unchanged. Guide, signs and What's new updated.
 - 0.5 (6), 1 Dec 2026: Menu bar item gets colour (his ask: the icon colour, the mosaic on a free day; he picked "Coloured top bar" and "no date outside the icon on a free day"). Top bar red #DC6D66 = something still planned today; mosaic of four tiles (#EC713B, #E974DB, #5D99F2, #F4DA5E; mint left out, no teal) = nothing more today, and then no text: 27 points wide (before 46 with "Mon 30"); no colour = calendars not yet allowed. Dots white; rest ink, chosen from the menu bar's look. The item is drawn by the app, no longer a template image. `BarText.text` is empty when nothing more is planned. Hover, clicks, panel, Settings, key and app icon unchanged. Guide, signs and What's new updated.
 - 0.6 (7), 1 Dec 2026: Drop a mail (from Apple Mail) or text on the menu bar item: page "New event from mail", filled from the mail (section 15).
+- 0.7.1 (9), 1 Dec 2026: Second notification "Starts now" at the start time of a call (section 16); Settings switch "Also when it starts".
 - 0.7 (8), 1 Dec 2026: Reminder before calls (section 16): a notification 5/10/15 minutes before an event with a video call link, with Join and Show buttons; Settings block "Reminders before calls".
 
 ## 15. New event from a mail (0.6)
@@ -245,7 +246,7 @@ The zone word (ET/EST/EDT, CT, MT, PT, GMT/BST, UTC, CET/CEST, EET, AEST, IST, J
 
 **Privacy.** The mail is read on the Mac only. Nothing is sent anywhere, no network, no service; the link is never opened by reading.
 
-## 16. Reminder before calls (0.7)
+## 16. Reminder before calls (0.7, 0.7.1)
 **What it is.** A notification from the Mac, a set number of minutes before an event that has a video call link. Nothing else in the app changed; the menu bar item, the panel and the calendars' own alerts are as before.
 
 **Which events** (`Reminders.plan`, Core). An event gets a reminder when all of these hold:
@@ -254,6 +255,8 @@ The zone word (ET/EST/EDT, CT, MT, PT, GMT/BST, UTC, CET/CEST, EET, AEST, IST, J
 - Its reminder time (start minus the minutes) is still ahead of now. An event that starts inside the window (for example a call that starts in 6 minutes with 10 chosen) or has started gets none.
 - Its reminder time is within the next 24 hours.
 - Its calendar is not switched off in Settings.
+**Starts now (0.7.1).** With "Also when it starts" on (`Reminders.plan(alsoAtStart:)`, default true), each such event also gets a second item at its start time: same conditions, but only that the start is still ahead and within the next 24 hours (a call inside the "before" window still gets it). Id `callnow-` + the event's id; body "Starts now · <calendar>"; title, category and the two buttons as below. Both items go away together when the event moves, is deleted or loses its link; `Reminders.eventID(of:)` gives the event id of either kind.
+
 The list is sorted by reminder time. An event that repeats gets one reminder per occurrence, because the id holds the start.
 
 **Identifier.** `call-` + the event's id (the Mac's event identifier + the start time in seconds). The same event can therefore never have two reminders; an event that moves gets a new id and its old reminder is removed.
@@ -263,7 +266,7 @@ The list is sorted by reminder time. An event that repeats gets one reminder per
 - "Show": brings the app forward, opens the panel on today's list with that event's details open.
 A click on the body of the notification does the same as "Show". It does not join; only "Join" joins.
 
-**When it is planned** (`ReminderCenter.sync`, `AppModel.syncReminders`). At app start, whenever the calendars change (`EKEventStoreChanged`), whenever the app reads the calendars again (opening the panel or Settings, a new day), when the Mac wakes, when the clock is changed and when Save is pressed in Settings. It reads the next 24 hours + 1 hour itself, so the month shown in the panel does not matter. The Mac's waiting reminders of the app (identifier starting `call-`) are made equal to the plan: missing ones are added, ones not in the plan any more (event deleted, link taken out, calendar switched off, setting switched off, calendars not allowed) are removed, ones already waiting for the same minute are left alone. Reminders are calendar-time notifications, so the Mac delivers them even while the app is not running, until the app is next started and plans again.
+**When it is planned** (`ReminderCenter.sync`, `AppModel.syncReminders`). At app start, whenever the calendars change (`EKEventStoreChanged`), whenever the app reads the calendars again (opening the panel or Settings, a new day), when the Mac wakes, when the clock is changed and when Save is pressed in Settings. It reads the next 24 hours + 1 hour itself, so the month shown in the panel does not matter. The Mac's waiting reminders of the app (identifier starting `call-` or `callnow-`) are made equal to the plan: missing ones are added, ones not in the plan any more (event deleted, link taken out, calendar switched off, setting switched off, calendars not allowed) are removed, ones already waiting for the same minute are left alone. Reminders are calendar-time notifications, so the Mac delivers them even while the app is not running, until the app is next started and plans again.
 
 **Permission.** The Mac's question "allow notifications?" (alert + sound) is asked once, the first time the plan has at least one reminder and the setting is on. If it was refused, nothing is planned and the app does not ask again; the person can switch it on under System Settings › Notifications › AMS Calendar Menu.
 
@@ -271,12 +274,13 @@ A click on the body of the notification does the same as "Show". It does not joi
 - Switch "Remind me before calls": on at first.
 - "Minutes before": 5 | 10 | 15, a segmented picker, 10 at first; greyed while the switch is off.
 - Changes wait: Cancel and Save appear (same width, Save in full colour) once either differs from what is saved; Cancel puts the saved values back; Save keeps them and re-plans at once.
-- Kept in the app's own preferences: `remindBeforeCalls` (Bool), `remindMinutesBefore` (Int).
+- Switch "Also when it starts" (0.7.1): on at first, under the main switch; greyed while the main switch is off (the main switch off = no reminders at all). Same Cancel + Save.
+- Kept in the app's own preferences: `remindBeforeCalls` (Bool), `remindMinutesBefore` (Int), `remindAtStart` (Bool, 0.7.1).
 - One line under it: "A reminder comes before an event with a Zoom, Teams or Meet link, with a Join button."
-- Identifiers: `remindSwitch`, `remindMinutes`, `remindCancel`, `remindSave`.
+- Identifiers: `remindSwitch`, `remindAtStartSwitch`, `remindMinutes`, `remindCancel`, `remindSave`.
 
 **Guide.** Part "Reminder before calls" (picture `guide-reminders`, the Settings block, day and night, three lines); the "Join" sign now reads "Small Join button on a row or in a reminder"; the Settings part and "Good to know" mention the reminder. Picture: `--show reminders`.
 
 **Not in pictures mode.** `--show ...` and `--sample` never create a reminder center and never touch the Mac's notifications.
 
-**Test.** `RemindersTests.testOnlyCallsThatStartLaterGetAReminderTenMinutesBefore`: no link, all-day, running, starting inside the window, long ago and far away get none; the right one fires at the right minute with the right id and text; with 5 minutes the call 10 minutes away gets one.
+**Test.** `RemindersTests.testOnlyCallsThatStartLaterGetAReminderTenMinutesBefore`: no link, all-day, running, starting inside the window, long ago and far away get none; the right one fires at the right minute with the right id and text; with 5 minutes the call 10 minutes away gets one. 0.7.1 extends it: the "starts now" items (ids `callnow-…`, body "Starts now · Home", fire at the start, also for a call inside the window), and none with the setting off.

@@ -65,12 +65,14 @@ final class AppModel: ObservableObject {
     private var watchers: [NSObjectProtocol] = []
     private let defaults = UserDefaults.standard
     private static let hiddenKey = "hiddenCalendarIDs", usualKey = "usualCalendarID", panelKeyKey = "panelKey"
-    private static let remindOnKey = "remindBeforeCalls", remindMinutesKey = "remindMinutesBefore"
+    private static let remindOnKey = "remindBeforeCalls", remindMinutesKey = "remindMinutesBefore", remindAtStartKey = "remindAtStart"
     /// The reminders before video calls; set by the app. Nil in pictures and screen tests.
     var reminderCenter: ReminderCenter?
     /// "Remind me before calls" (on at first) and how many minutes before (10 at first), as saved.
     @Published private(set) var remindOn = true
     @Published private(set) var remindMinutes = Reminders.standardMinutes
+    /// "Also when it starts" (on at first): a second notification at the start time.
+    @Published private(set) var remindAtStart = true
 
     init(sample: Bool = false) {
         self.sample = sample
@@ -91,6 +93,7 @@ final class AppModel: ObservableObject {
         let store = CalendarStore()
         self.store = store
         remindOn = defaults.object(forKey: Self.remindOnKey) as? Bool ?? true
+        remindAtStart = defaults.object(forKey: Self.remindAtStartKey) as? Bool ?? true
         let savedMinutes = defaults.integer(forKey: Self.remindMinutesKey)
         remindMinutes = Reminders.choices.contains(savedMinutes) ? savedMinutes : Reminders.standardMinutes
         if let data = defaults.data(forKey: Self.panelKeyKey) {
@@ -149,13 +152,15 @@ final class AppModel: ObservableObject {
         guard remindOn, access == .allowed else { center.sync([]); return }
         let from = Date()
         let span = DateInterval(start: from, duration: Reminders.horizon + 3600)
-        let plan = Reminders.plan(events: store.events(in: span, hidden: hidden), now: from, minutesBefore: remindMinutes, calendar: calendar)
+        let plan = Reminders.plan(events: store.events(in: span, hidden: hidden), now: from, minutesBefore: remindMinutes, alsoAtStart: remindAtStart, calendar: calendar)
         center.sync(plan)
     }
 
     /// Settings › Reminders › Save.
-    func setReminders(on: Bool, minutes: Int) {
+    func setReminders(on: Bool, minutes: Int, atStart: Bool = true) {
         remindOn = on
+        remindAtStart = atStart
+        defaults.set(atStart, forKey: Self.remindAtStartKey)
         remindMinutes = Reminders.choices.contains(minutes) ? minutes : Reminders.standardMinutes
         defaults.set(remindOn, forKey: Self.remindOnKey)
         defaults.set(remindMinutes, forKey: Self.remindMinutesKey)

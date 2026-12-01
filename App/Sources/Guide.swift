@@ -88,14 +88,15 @@ enum Guide {
         GuidePart(id: "reminders", title: "Reminder before calls", picture: "guide-reminders", lines: [
             "Before an event with a Zoom, Teams or Meet link (10 minutes before, or the minutes you chose), the Mac shows a reminder with the name and the start time.",
             "Press \"Join\" in the reminder to open the call; \"Show\" or a click on the reminder opens the panel at that event.",
-            "In Settings you switch it off or choose 5, 10 or 15 minutes, then press Save."
+            "A second one comes when the call starts: \"Starts now\", with the same Join button.",
+            "In Settings you switch it off, choose 5, 10 or 15 minutes, or switch \"Also when it starts\" off, then press Save."
         ]),
         GuidePart(id: "settings", title: "Settings", picture: "guide-settings", lines: [
             "Tick the calendars you want to see; unticked ones are hidden everywhere.",
             "\"New events go into\" is the calendar that Add uses.",
             "\"Open at login\" starts the app when your Mac starts.",
             "\"Key to open the panel\" shows the keys; \"Change…\" lets you press new ones, \"No key\" switches it off.",
-            "\"Reminders before calls\" has a switch and the minutes before; Save keeps your change, Cancel puts the old one back.",
+            "\"Reminders before calls\" has a switch, the minutes before and \"Also when it starts\"; Save keeps your change, Cancel puts the old one back.",
             "Done closes the window; so does Escape."
         ]),
         GuidePart(id: "limits", title: "Good to know", picture: nil, lines: [
@@ -133,6 +134,14 @@ enum Guide {
     ]
 
     static let whatsNew: [Release] = [
+        Release(version: "0.7.1 (9)", date: "1 Dec 2026", items: [
+            "New: a second notification when the call starts. Before: only one reminder, 10 minutes (or the minutes you chose) before the start. Now: that one, and at the start time another one with the name of the event and \"Starts now · Home\" (the calendar it is in).",
+            "New: the \"Starts now\" notification has the same two buttons: \"Join\" opens the call, \"Show\" opens the panel at that event.",
+            "New: Settings › Reminders before calls has a second switch, \"Also when it starts\", on at first. Before: no such switch. Now: switch it off and only the reminder before the call comes. Like the other settings it waits for Save; Cancel puts the saved one back.",
+            "Changed: the main switch \"Remind me before calls\" off still means no reminders at all; \"Also when it starts\" is then greyed out.",
+            "Changed: a call that starts in less time than the reminder asks for (for example in 6 minutes with 10 chosen) got no reminder before; now it still gets \"Starts now\" at its start.",
+            "Kept: a call that moves, is deleted or loses its link loses both notifications; one event never gets two of the same kind. The guide part \"Reminder before calls\" has one more line and a new picture."
+        ]),
         Release(version: "0.7 (8)", date: "1 Dec 2026", items: [
             "New: a reminder before every event that has a video call link (Zoom, Teams, Meet, FaceTime, Webex and the others the small Join button knows). 10 minutes before the start, the Mac shows a notification with the name of the event and \"Starts at 14:30 · Home\" (24-hour clock, and the calendar it is in).",
             "New: the reminder has two buttons. \"Join\" opens the call straight away, in its own app or in the browser. \"Show\" opens the panel with that event's details open. A click on the reminder itself also opens the panel; only the Join button joins.",

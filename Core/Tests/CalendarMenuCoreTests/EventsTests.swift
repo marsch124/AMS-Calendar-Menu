@@ -87,13 +87,22 @@ final class RemindersTests: XCTestCase {
             event("Long ago", at(23, 0, day: 1)),
             event("Far away", at(14, 0, day: 2)),
         ]
-        let plan = Reminders.plan(events: events, now: now, minutesBefore: 10, calendar: calendar)
+        let plan = Reminders.plan(events: events, now: now, minutesBefore: 10, alsoAtStart: false, calendar: calendar)
         XCTAssertEqual(plan.map(\.title), ["Later call"])
         XCTAssertEqual(plan.first?.fire, at(15, 50))
         XCTAssertEqual(plan.first?.id, "call-Later call-1")
         XCTAssertEqual(plan.first?.body, "Starts at 16:00 \u{00B7} Home")
         // Five minutes before: the call at 14:00 is just outside the window of 13:55.
-        let five = Reminders.plan(events: events, now: now, minutesBefore: 5, calendar: calendar).map(\.title)
+        let five = Reminders.plan(events: events, now: now, minutesBefore: 5, alsoAtStart: false, calendar: calendar).map(\.title)
         XCTAssertEqual(five, ["Exactly ten", "Later call"])
+        // Starts now (0.7.1): a second item at the start time, own id; also for a call inside the window; none when switched off.
+        let both = Reminders.plan(events: events, now: now, minutesBefore: 10, calendar: calendar)
+        XCTAssertEqual(both.map(\.id), ["callnow-Inside the window-1", "callnow-Exactly ten-1", "call-Later call-1", "callnow-Later call-1"])
+        let starts = both.last
+        XCTAssertEqual(starts?.fire, at(16))
+        XCTAssertEqual(starts?.body, "Starts now \u{00B7} Home")
+        XCTAssertEqual(starts?.atStart, true)
+        XCTAssertEqual(Reminders.eventID(of: "callnow-Later call-1"), "Later call-1")
+        XCTAssertEqual(Reminders.plan(events: events, now: now, minutesBefore: 10, alsoAtStart: false, calendar: calendar).map(\.id), ["call-Later call-1"])
     }
 }

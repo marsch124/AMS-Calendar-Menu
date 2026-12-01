@@ -360,10 +360,17 @@ struct PanelView: View {
         let edit = editing
         let parts: DatePickerComponents = edit.wrappedValue.allDay ? [.date] : [.date, .hourAndMinute]
         return VStack(alignment: .leading, spacing: 8) {
-            Text("Change event")
+            Text(model.editIsNew ? "New event from mail" : "Change event")
                 .font(.title3.weight(.light))
                 .foregroundStyle(Look.add)
                 .accessibilityIdentifier("changeTitle")
+            if model.editIsNew, let note = model.mailNote {
+                Label(note, systemImage: model.mailNoteIsWarning ? "exclamationmark.circle" : "envelope")
+                    .font(.callout)
+                    .foregroundStyle(model.mailNoteIsWarning ? Color.orange : Color.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("mailNote")
+            }
             Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 8, verticalSpacing: 6) {
                 GridRow {
                     Text("Name")

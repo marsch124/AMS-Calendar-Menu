@@ -1,0 +1,8 @@
+AMS Calendar Menu 0.6 makes an event from a mail you drop on the small calendar.
+Open a mail with a time and a Zoom link, for example a Desktop Makes-style mail with "1pm ET".
+Drag the mail from Apple Mail onto the small calendar in the menu bar, and hold it there: the small calendar lights up.
+Let go: the panel opens on "New event from mail". Check the name (the subject), the start (1pm ET should read 19:00 here), one hour, the Zoom link as the place, and the note about the mail.
+The line under the title says "Read from the mail: 1pm ET". Try a mail without a time: it says "No time found in the mail — set Starts."
+Press Save: the event appears in the list with a small Join button. Cancel or Escape saves nothing, and the mail stays where it is.
+Open Settings, then How it works: there is a part "A mail into the calendar", and What's new starts with 0.6 (7).
+From Spark the drag of a whole mail is not understood yet: try it once anyway (the app notes what Spark hands over, for the fix), then select the mail's text and drag that instead.

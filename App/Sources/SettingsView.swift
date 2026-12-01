@@ -228,6 +228,11 @@ private struct SignSample: View {
             Image(nsImage: BarArt.mark(day: 30, top: .planned, dark: scheme == .dark))
         case .barDate: Image(nsImage: BarArt.mark(day: 30, top: .free, dark: scheme == .dark))
         case .barPlain: Image(nsImage: BarArt.mark(day: 30, top: .plain, dark: scheme == .dark))
+        case .barLit:
+            // The Mac's own grey highlight behind the item, as while a mail is held over it.
+            Image(nsImage: BarArt.mark(day: 30, top: .planned, dark: scheme == .dark))
+                .padding(.horizontal, 4).padding(.vertical, 2)
+                .background(RoundedRectangle(cornerRadius: 4).fill(Color.primary.opacity(0.18)))
         case .barCountdown: Image(nsImage: BarArt.stacked(top: "40", bottom: "min", dark: scheme == .dark))
         case .barTime: Image(nsImage: BarArt.stacked(top: "14:", bottom: "30", dark: scheme == .dark))
         case .todayCircle:

@@ -97,6 +97,25 @@ final class CalendarStore {
         try store.remove(event, span: later ? .futureEvents : .thisEvent, commit: true)
     }
 
+    /// Saves a new event from the "New event from mail" page. A video call link in the place also goes into the link field.
+    func add(_ edit: EventEdit, calendar: Calendar) throws {
+        guard let target = store.calendar(withIdentifier: edit.calendarID) else {
+            throw NSError(domain: "AMSCalendarMenu", code: 1, userInfo: [NSLocalizedDescriptionKey: "That calendar is not on this Mac any more."])
+        }
+        let times = edit.times(calendar: calendar)
+        let event = EKEvent(eventStore: store)
+        event.title = edit.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        event.calendar = target
+        event.isAllDay = edit.allDay
+        event.startDate = times.start
+        event.endDate = times.end
+        let place = edit.place.trimmingCharacters(in: .whitespacesAndNewlines)
+        event.location = place.isEmpty ? nil : place
+        event.notes = edit.notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : edit.notes
+        if let join = Join.link(url: nil, place: place, notes: nil) { event.url = join.url }
+        try store.save(event, span: .thisEvent, commit: true)
+    }
+
     /// Saves one new event. Throws with the Mac's own words when the calendar refuses it.
     func add(_ parsed: ParsedLine, calendarID: String) throws {
         guard let calendar = store.calendar(withIdentifier: calendarID) else {

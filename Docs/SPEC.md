@@ -1,4 +1,4 @@
-# AMS Calendar Menu 0.5 (6): specification
+# AMS Calendar Menu 0.6 (7): specification
 
 Mac menu bar app. It shows the next event and a small panel with the month and the lists of today and tomorrow. It replaces the menu bar icon of Fantastical for its owner. All example values in this file are invented.
 
@@ -196,7 +196,7 @@ Calendar colours (bars, dots) are the calendar's own. The main button of a scree
 
 ## 13. What is tested
 Core rule tests (`swift test --package-path Core`):
-- Bar text: countdown threshold, start time, date, all-day and running events, hover text, the two lines (`testTheBarTextInTwoLines`), nothing more planned gives an empty text (`testNoMoreEventsToday`). The Core package has 36 tests.
+- Bar text: countdown threshold, start time, date, all-day and running events, hover text, the two lines (`testTheBarTextInTwoLines`), nothing more planned gives an empty text (`testNoMoreEventsToday`). The Core package has 45 tests.
 - Month: Monday first, week numbers, grey days, red days, today.
 - Lists: ordering, headings, time labels, over, countdown, dots, details line.
 - Add line: English and Swedish words, dates, times, ranges, defaults, preview.
@@ -214,3 +214,31 @@ Core rule tests (`swift test --package-path Core`):
 - 0.3 (4), 1 Dec 2026: Opening the running app again toggles the panel (reopen event, same toggle as the key and the status item click); a fresh start does not open it. Guide line in "The panel" and What's new updated; no new screen, mark or colour.
 - 0.4 (5), 1 Dec 2026: Menu bar item redrawn as one picture (`BarArt.label`): the app icon's small calendar with three dots in its top bar and today's date number; the text in two small light lines (7.5 points, 8.5 apart, like AMS Mail Menu). Width 43 points with text (before 73), 27 alone; the text costs 16 points (before 46). Room check measures with the new widths. What the text says, hover, clicks, panel, Settings, key and app icon unchanged. Guide, signs and What's new updated.
 - 0.5 (6), 1 Dec 2026: Menu bar item gets colour (his ask: the icon colour, the mosaic on a free day; he picked "Coloured top bar" and "no date outside the icon on a free day"). Top bar red #DC6D66 = something still planned today; mosaic of four tiles (#EC713B, #E974DB, #5D99F2, #F4DA5E; mint left out, no teal) = nothing more today, and then no text: 27 points wide (before 46 with "Mon 30"); no colour = calendars not yet allowed. Dots white; rest ink, chosen from the menu bar's look. The item is drawn by the app, no longer a template image. `BarText.text` is empty when nothing more is planned. Hover, clicks, panel, Settings, key and app icon unchanged. Guide, signs and What's new updated.
+- 0.6 (7), 1 Dec 2026: Drop a mail (from Apple Mail) or text on the menu bar item: page "New event from mail", filled from the mail (section 15).
+
+## 15. New event from a mail (0.6)
+**What can be dropped.** A mail dragged from Apple Mail onto the menu bar item (it arrives as a `.eml` file), or a piece of dragged text. Text with no mail header lines (no `Subject:`/`From:`) is taken as the body alone: no subject, no sender. Nothing is saved until Save is pressed on the page.
+
+**How the mail is read** (`MailFile.parse`, Core). Header lines are unfolded and encoded words (`=?UTF-8?Q?...?=`, `=?...?B?...?=`) are decoded. Multipart mails are walked (depth 8); attachments are skipped. The body is the plain part, else the HTML part with tags removed; quoted-printable and base64 are decoded (UTF-8, Latin-1, Windows-1252, ASCII). The sent time is the `Date:` line. Links are every `href` in the HTML plus every web address in the text.
+
+**Name.** The subject, cleaned (`MailEvent.cleanTitle`): no leading Re:/Fwd:/Sv:/Aw: (also repeated), no emoji, no ending such as "Starts in 1 Hour" / "is live at 7". If nothing is left: "Event from mail".
+
+**Start.** Tried in this order:
+1. A clock time in the subject or text: "1pm ET", "13:00 CET", "7:30 PM PST", "(1-2pm ET)". A bare number is no time; it needs am/pm, minutes or a time zone. If several are found, one with a zone beats one without, am/pm beats a plain number; otherwise the first.
+2. A time relative to the mail: "starts in 1 hour", "in 30 minutes", "in an hour": the mail's sent time plus that, rounded to 5 minutes (only up to 24 hours).
+3. Apple's date finder, for a date with a time of day ("on December 3 at 7pm"), in the Mac's own time zone, not more than a day before the sent time.
+The zone word (ET/EST/EDT, CT, MT, PT, GMT/BST, UTC, CET/CEST, EET, AEST, IST, JST and some full words) is converted to the Mac's own zone, with daylight saving of that date (1pm ET on 1 Dec 2026 = 19:00 in Stockholm). No zone word = the Mac's own zone.
+**Day.** A date written on the same line as the time (weekday, month name, "3 Dec", "12/3", today, tomorrow) sets the day; otherwise the day of the mail's sent time in that zone.
+**End.** 1 hour after the start, unless the mail gives a range ("1-2pm ET", "1-2:30pm ET", "to", "until"); the am/pm of one side counts for both. An end not after the start is ignored.
+
+**Fallback.** No time found: start = the next full hour after now, 1 hour long, and the page says the time was not found in the mail and must be checked. When a time is found, the page shows what it was read from ("1pm ET", "in 1 hour").
+
+**Place.** The first video call link (Zoom, Teams, Meet and the other services of the Join finder). Mailing services hide the real link behind their own counting link; the app looks inside the tracking link: a base64 piece in the path (plain or URL-safe, with or without `=`), or an address in a `url=`-style parameter. Place = that address; the page shows the service name.
+
+**Notes.** "From the mail of <sender>: <cleaned subject>" (sender = the name in From:, else the address), then the link on its own line.
+
+**The page.** "New event from mail": the same fields and rules as "Change event" (name, all-day, start, end, calendar, place, notes), with Cancel and Save (Escape = Cancel). Save adds the event to the usual calendar; Cancel adds nothing.
+
+**Not supported.** Outlook-only formats (`.msg`, `winmail.dat`, calendar attachments `.ics` read as invitations), mails with no time at all (the guess is shown), and several events in one mail: only the first/best time is used. Dates in other languages than English are only found where Apple's date finder knows them.
+
+**Privacy.** The mail is read on the Mac only. Nothing is sent anywhere, no network, no service; the link is never opened by reading.

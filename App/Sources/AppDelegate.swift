@@ -6,7 +6,7 @@ import CalendarMenuCore
 ///
 /// For pictures and screen tests it can show one of its screens in an ordinary window instead of the menu bar,
 /// always with invented events:
-///   --show panel|add|details|change|delete|refused|settings|guide|whatsnew|bar   [--numbers] [--day|--night]
+///   --show panel|add|details|change|delete|mail|refused|settings|guide|whatsnew|bar   [--numbers] [--day|--night]
 @main
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var model: AppModel!
@@ -91,6 +91,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             if what == "details" { model.stage(openEvent: "Dentist") }
             if what == "change" { model.stage(changeEvent: "Dentist") }
             if what == "delete" { model.stage(deleteEvent: "Dentist") }
+            if what == "mail" {
+                // An invented mail, as one dropped from Apple Mail: a class at 1pm New York time with a Zoom link.
+                model.startFromMail(MailFile.parse("""
+                Subject: Pottery Live Class starts in 1 hour
+                From: Clay Studio <hello@example.com>
+                Date: Mon, 30 Nov 2026 12:50:00 -0500
+
+                See you all at 1pm ET. Here is the link to join:
+                https://us02web.zoom.us/j/12345678901?pwd=example
+                """))
+            }
             let panel = PanelView(model: what == "refused" ? AppModel.refusedSample() : model, guideNumbers: numbers, openSettings: {})
             let host = NSHostingController(rootView: panel)
             host.sizingOptions = [.preferredContentSize]

@@ -24,6 +24,7 @@ for mode in day night; do
   shot "guide-add-$mode" add "${extra[@]}"
   shot "guide-details-$mode" details "${extra[@]}"
   shot "guide-change-$mode" change "${extra[@]}"
+  shot "guide-mail-$mode" mail "${extra[@]}"
   shot "delete-$mode" delete "${extra[@]}"
   shot "guide-bar-$mode" bar "${extra[@]}"
   shot "guide-settings-$mode" settings "${extra[@]}"

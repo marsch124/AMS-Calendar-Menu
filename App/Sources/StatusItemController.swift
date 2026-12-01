@@ -77,6 +77,12 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
             // The small calendar and the text are one picture (BarArt.label); the button has no title of its own.
             button.imagePosition = .imageOnly
             button.setAccessibilityIdentifier("calendarMenuStatusItem")
+            // A mail (or a piece of text) dropped on the item becomes a new event. A see-through layer over the button
+            // takes the drop; clicks go straight on to the button underneath.
+            let drop = MailDropView(frame: button.bounds)
+            drop.autoresizingMask = [.width, .height]
+            drop.owner = self
+            button.addSubview(drop)
             lookWatch = button.observe(\.effectiveAppearance) { [weak self] _, _ in
                 DispatchQueue.main.async { self?.redraw(force: true) }
             }
@@ -206,10 +212,62 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         popover.contentViewController?.view.window?.makeKey()
     }
 
+    // MARK: A mail dropped on the item
+
+    func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
+        // What the dragging app hands over, kept for the next fix when a mail app's drag is not understood.
+        UserDefaults.standard.set((sender.draggingPasteboard.types ?? []).map(\.rawValue), forKey: "lastDropTypes")
+        guard MailDrop.canRead(sender.draggingPasteboard) else { return [] }
+        // The small calendar lights up: let go to make an event.
+        item?.button?.highlight(true)
+        return .copy
+    }
+
+    func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation {
+        MailDrop.canRead(sender.draggingPasteboard) ? .copy : []
+    }
+
+    func draggingExited(_ sender: NSDraggingInfo?) { item?.button?.highlight(false) }
+
+    func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        item?.button?.highlight(false)
+        MailDrop.read(sender.draggingPasteboard) { [weak self] mail in
+            guard let self else { return }
+            if !self.popover.isShown { self.toggle() }
+            if let mail { self.model.startFromMail(mail) } else { self.model.mailNotRead() }
+        }
+        return true
+    }
+
+    func concludeDragOperation(_ sender: NSDraggingInfo?) { item?.button?.highlight(false) }
+
     func popoverDidClose(_ notification: Notification) {
         // Whoever had the keyboard before gets it back — unless Settings was opened from the panel.
         if NSApp.windows.contains(where: { $0.isVisible && $0.styleMask.contains(.titled) }) { return }
         if let previousApp, previousApp != NSRunningApplication.current { previousApp.activate() }
         previousApp = nil
     }
+}
+
+/// The see-through layer over the menu bar button that takes dropped mails. Clicks pass on to the button.
+final class MailDropView: NSView {
+    weak var owner: StatusItemController?
+
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        registerForDraggedTypes(MailDrop.types)
+    }
+    required init?(coder: NSCoder) { nil }
+
+    override func mouseDown(with event: NSEvent) { superview?.mouseDown(with: event) }
+    override func mouseUp(with event: NSEvent) { superview?.mouseUp(with: event) }
+    override func rightMouseDown(with event: NSEvent) { superview?.rightMouseDown(with: event) }
+    override func rightMouseUp(with event: NSEvent) { superview?.rightMouseUp(with: event) }
+
+    override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation { owner?.draggingEntered(sender) ?? [] }
+    override func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation { owner?.draggingUpdated(sender) ?? [] }
+    override func draggingExited(_ sender: NSDraggingInfo?) { owner?.draggingExited(sender) }
+    override func prepareForDragOperation(_ sender: NSDraggingInfo) -> Bool { true }
+    override func performDragOperation(_ sender: NSDraggingInfo) -> Bool { owner?.performDragOperation(sender) ?? false }
+    override func concludeDragOperation(_ sender: NSDraggingInfo?) { owner?.concludeDragOperation(sender) }
 }

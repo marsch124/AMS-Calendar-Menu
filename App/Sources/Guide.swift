@@ -17,7 +17,7 @@ struct Release: Identifiable {
 }
 
 enum SignKind {
-    case barCalendar, barCountdown, barTime, barDate, barPlain
+    case barCalendar, barCountdown, barTime, barDate, barPlain, barLit
     case todayCircle, pickedRing, redNumber, greyNumber, dots, weekNumber
     case colourBar, paleRow, inMinutes, greenLine, joinPill
     case headingToday, headingTomorrow, dayCard, buttonFull
@@ -39,7 +39,8 @@ enum Guide {
             "A top bar in many colours means nothing more is planned today; then no text stands beside it.",
             "When the menu bar is too full for the text, only the small calendar shows, with its red top bar.",
             "A top bar without colour means the Mac has not allowed the calendars yet.",
-            "Point at it to see the name, for example \"Dentist · 14:30 · in 40 min\"; right-click it for Settings and Quit."
+            "Point at it to see the name, for example \"Dentist · 14:30 · in 40 min\"; right-click it for Settings and Quit.",
+            "Drop a mail on it to make an event from it."
         ]),
         GuidePart(id: "panel", title: "The panel", picture: "guide-panel", lines: [
             "1 Type a line and press Add to put a new event in your calendar.",
@@ -58,6 +59,13 @@ enum Guide {
             "No time makes an all-day event; a time alone lasts one hour.",
             "No day means today.",
             "Press Return or Add; the small calendar name changes the calendar for this one event."
+        ]),
+        GuidePart(id: "mail", title: "A mail into the calendar", picture: "guide-mail", lines: [
+            "Drag a mail from Apple Mail onto the small calendar in the menu bar.",
+            "The small calendar lights up while you hold the mail over it; let go.",
+            "The panel opens on \"New event from mail\", already filled in: name, start time, place and a note about the mail.",
+            "The time is read from the mail and turned into your own time; with no length in the mail, the event lasts one hour.",
+            "Check it, then Save; Cancel or Escape throws it away, and the mail stays where it is."
         ]),
         GuidePart(id: "details", title: "An event's details", picture: "guide-details", lines: [
             "Click a row to open its details right there.",
@@ -111,6 +119,7 @@ enum Guide {
         GuideSign(kind: .inMinutes, name: "Orange \"in 40 min\"", meaning: "The next event, in its last hour"),
         GuideSign(kind: .greenLine, name: "Green line", meaning: "What will be saved, or what was just added, changed or deleted"),
         GuideSign(kind: .joinPill, name: "Small \"Join\" button on a row", meaning: "The event has a video call link; a click opens the call"),
+        GuideSign(kind: .barLit, name: "Small calendar lit up while you hold a mail over it", meaning: "Let go to make an event from the mail"),
         GuideSign(kind: .headingToday, name: "Orange word \"Today\"", meaning: "The list of today"),
         GuideSign(kind: .headingTomorrow, name: "Purple word, e.g. \"Tomorrow\"", meaning: "The list of tomorrow or of another day"),
         GuideSign(kind: .dayCard, name: "Soft card with a thin line", meaning: "The first day of the list: today in orange, a day you picked in purple"),
@@ -118,6 +127,19 @@ enum Guide {
     ]
 
     static let whatsNew: [Release] = [
+        Release(version: "0.6 (7)", date: "1 Dec 2026", items: [
+            "New: drag a mail onto the small calendar in the menu bar to make an event from it. This works with a mail dragged out of Apple Mail, and with a piece of text dragged out of any mail.",
+            "New: while you hold the mail over the small calendar, it lights up, so you know you can let go.",
+            "New: when you let go, the panel opens on a page \"New event from mail\", already filled in. Nothing is saved until you press Save.",
+            "New: the name comes from the subject of the mail.",
+            "New: the start time is read from the mail, for example \"Fri 5 Dec 14:30\" or \"1pm ET\". If the mail says how long it lasts, that length is used; if not, the event lasts one hour.",
+            "New: a time in another time zone is turned into your own time. For example \"1pm ET\" becomes 19:00 for you.",
+            "New: the Zoom, Teams or Meet link in the mail becomes the place of the event, so after saving the row shows the small Join button. This also works when the mail hides the link behind a counting link.",
+            "New: the page has a note saying which mail the event came from.",
+            "New: a line under the title tells what the time was read from, for example \"Read from the mail: 1pm ET\". If no time was found, it says \"No time found in the mail — set Starts.\"",
+            "New: Save puts the event in your calendar; Cancel or Escape throws it away. The mail stays where it is in both cases.",
+            "Nothing else changed: the add line, the details, Change, Delete, Settings, the key ⌃⌥C and the small calendar's look are the same as in 0.5."
+        ]),
         Release(version: "0.5", date: "1 Dec 2026", items: [
             "New: the top bar of the small calendar in the menu bar now has colour. Before, the whole small calendar was plain: black by day and white at night. Now the top bar, the strip with the three dots, is filled with colour, and the three dots in it are white. The rest of the calendar (frame, two rings, date number) and the text beside it stay black by day and white at night.",
             "New: a red top bar means something is still planned today, an event with a time that has not started yet. The red is a coral red taken from your picture. The text beside it is as before: \"40\" over \"min\" in the last hour, the start time earlier, for example \"14:\" over \"30\".",

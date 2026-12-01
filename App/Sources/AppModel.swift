@@ -37,6 +37,11 @@ final class AppModel: ObservableObject {
     /// The "Change event" page while it is open, and the event it changes.
     @Published var edit: EventEdit?
     @Published private(set) var editEvent: DayEvent?
+    /// True while the page is "New event from mail" (nothing in the calendar yet) rather than "Change event".
+    @Published private(set) var editIsNew = false
+    /// Under the title of "New event from mail": what the time was read from, or that none was found.
+    @Published private(set) var mailNote: String?
+    @Published private(set) var mailNoteIsWarning = false
     /// For an event that repeats: this one and all later ones.
     @Published var editLater = false
     @Published private(set) var editProblem: String?
@@ -247,11 +252,45 @@ final class AppModel: ObservableObject {
         edit = nil
         editEvent = nil
         editProblem = nil
+        editIsNew = false
+        mailNote = nil
+        mailNoteIsWarning = false
+    }
+
+    // MARK: A mail dropped on the menu bar item
+
+    /// Fills the "New event from mail" page from a dropped mail. Nothing is saved until Save.
+    func startFromMail(_ mail: Mail) {
+        let target = addCalendar?.id ?? ""
+        let proposal = MailEvent.proposal(from: mail, now: sample ? Sample.now : Date(), calendar: calendar, calendarID: target)
+        deleteAskID = nil
+        openEventID = nil
+        editProblem = nil
+        editLater = false
+        editEvent = nil
+        editIsNew = true
+        edit = proposal.edit
+        if proposal.timeFound, let words = proposal.readFrom {
+            mailNote = "Read from the mail: \u{201C}\(words)\u{201D}" + (proposal.join.map { " \u{00B7} \($0.service) link found" } ?? "")
+            mailNoteIsWarning = false
+        } else {
+            mailNote = "No time found in the mail \u{2014} set Starts." + (proposal.join.map { " \($0.service) link found." } ?? "")
+            mailNoteIsWarning = true
+        }
+    }
+
+    /// A drop that held no mail and no text.
+    func mailNotRead() {
+        cancelChange()
+        addedNote = nil
+        addProblem = "That could not be read. Drag the mail itself from the mail list, or select its text and drag that."
     }
 
     func saveChange() {
-        guard let edit, let event = editEvent else { return }
+        guard let edit else { return }
         if let problem = edit.problem(calendar: calendar) { editProblem = problem; return }
+        if editIsNew { saveNew(edit); return }
+        guard let event = editEvent else { return }
         do {
             if sample {
                 let times = edit.times(calendar: calendar)
@@ -271,6 +310,29 @@ final class AppModel: ObservableObject {
             cancelChange()
             openEventID = nil
             addedNote = "Changed: \(edit.title.trimmingCharacters(in: .whitespacesAndNewlines)) \u{00B7} \(when)"
+            refresh()
+        } catch {
+            editProblem = "Not saved: " + error.localizedDescription
+        }
+    }
+
+    private func saveNew(_ edit: EventEdit) {
+        do {
+            if sample {
+                let times = edit.times(calendar: calendar)
+                events.append(DayEvent(id: UUID().uuidString, title: edit.title, start: times.start, end: times.end, allDay: edit.allDay,
+                                       calendarID: edit.calendarID, calendarName: calendars.first { $0.id == edit.calendarID }?.name ?? "",
+                                       colorHex: calendars.first { $0.id == edit.calendarID }?.colorHex ?? "#2E62C4",
+                                       place: edit.place.isEmpty ? nil : edit.place, notes: edit.notes.isEmpty ? nil : edit.notes,
+                                       link: nil, sourceID: nil, repeats: false, canChange: true))
+            } else {
+                try store?.add(edit, calendar: calendar)
+            }
+            let times = edit.times(calendar: calendar)
+            let when = edit.allDay ? Clock.dayLong(times.start, calendar) : Clock.dayLong(times.start, calendar) + " \u{00B7} " + Clock.time(times.start, calendar)
+            cancelChange()
+            addProblem = nil
+            addedNote = "Added: \(edit.title.trimmingCharacters(in: .whitespacesAndNewlines)) \u{00B7} \(when)"
             refresh()
         } catch {
             editProblem = "Not saved: " + error.localizedDescription

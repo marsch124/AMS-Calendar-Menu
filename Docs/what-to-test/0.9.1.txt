@@ -1,0 +1,4 @@
+AMS Calendar Menu 0.9.1 puts the day number in the menu bar calendar in the middle.
+Look at the small calendar in the menu bar: the number stands centred in the white area under the top bar, not low.
+Check it on a day with two digits (for example 12 or 28), in day and night mode.
+Open Settings, then What's new: it starts with 0.9.1 (12).

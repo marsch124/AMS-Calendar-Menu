@@ -225,8 +225,8 @@ struct PanelView: View {
         let parts = section.title.components(separatedBy: " \u{00B7} ")
         return HStack(alignment: .firstTextBaseline, spacing: 6) {
             Text(parts[0])
-                .font(big ? .title3.weight(.light) : .callout.weight(.medium))
-                .foregroundStyle(colour(of: section))
+                .font(big ? .title3.weight(.light) : .callout.weight(section.kind == .tomorrow ? .regular : .medium))
+                .foregroundStyle(section.kind == .tomorrow ? AnyShapeStyle(.secondary) : AnyShapeStyle(colour(of: section)))
             Text(parts.dropFirst().joined(separator: " \u{00B7} "))
                 .font(.callout)
                 .foregroundStyle(.secondary)
@@ -259,6 +259,8 @@ struct PanelView: View {
                         .frame(minWidth: 36, alignment: .leading)
                         .fixedSize()
                     Text(event.title).lineLimit(1)
+                        .fontWeight(section.kind == .tomorrow ? .regular : nil)
+                        .foregroundStyle(section.kind == .tomorrow ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
                     if let countdown {
                         Text(countdown)
                             .font(.callout)

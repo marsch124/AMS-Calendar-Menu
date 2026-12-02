@@ -103,8 +103,11 @@ enum BarArt {
             let text = NSAttributedString(string: "\(day)", attributes: [.font: font, .foregroundColor: ink])
             // The digits' middle sits in the middle of the body: between the top bar (11) and the page's lower
             // edge (20) on the grid.
-            let middle = (height - 16.6 * step) / 2 + (15.5 - 3.4) * step
-            text.draw(at: NSPoint(x: (width - text.size().width) / 2, y: middle + font.capHeight / 2 - font.ascender))
+            // 0.9.1: the digits' INK (not their text box) is centred, across and up-down, in the body.
+            let middle = (height - 16.6 * step) / 2 + (15.5 - 3.4) * step - 0.75 // a tad higher (his eye, 2 Dec)
+            let glyphs = CTLineGetImageBounds(CTLineCreateWithAttributedString(text), nil)
+            text.draw(at: NSPoint(x: width / 2 - (glyphs.minX + glyphs.maxX) / 2,
+                                  y: middle - font.ascender + (glyphs.minY + glyphs.maxY) / 2))
             return true
         }
         image.isTemplate = false

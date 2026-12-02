@@ -145,6 +145,14 @@ enum Guide {
     ]
 
     static let whatsNew: [Release] = [
+        Release(version: "0.9.2 (13)", date: "2 Dec 2026", items: [
+            "Changed: the Tomorrow part of the panel is quieter. Before: the word \"Tomorrow\" was purple and medium-bold, and its event names were white. Now: the word, the date and the event names are grey and in regular weight, so Today stands out.",
+            "Unchanged: Today's card, a day you pick in the month, the menu bar, the add box, Change and Delete, the key, mails, marked text and the reminders."
+        ]),
+        Release(version: "0.9.1 (12)", date: "2 Dec 2026", items: [
+            "Fixed: the day number in the small calendar of the menu bar sat too low. Before: it stood in the lower part of the calendar, close to the bottom edge. Now: it is centred in the white area under the top bar, across and up-down, measured by the digits themselves, then a tad higher.",
+            "Unchanged: everything else. The text beside the mark, the colours of the top bar, the panel, the add box, Change and Delete, the key, mails, marked text and the reminders."
+        ]),
         Release(version: "0.9 (11)", date: "2 Dec 2026", items: [
             "Fixed: the panel could show yesterday on top. Before: a day you had picked in the month stayed picked overnight, so the next morning the card on top said \"Tue 1 Dec\" above \"Today Wed 2 Dec\". After the Mac had slept, the app could also miss that the day had changed. Now: every time the panel opens it starts at today. The clock is read afresh, a picked day is forgotten, and the month goes back to this month.",
             "Fixed: at midnight the app now forgets a picked day too, so the panel never keeps yesterday. Before: a picked day stayed. Now: after midnight it shows today.",

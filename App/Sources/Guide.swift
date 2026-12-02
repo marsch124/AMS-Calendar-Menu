@@ -40,7 +40,8 @@ enum Guide {
             "When the menu bar is too full for the text, only the small calendar shows, with its red top bar.",
             "A top bar without colour means the Mac has not allowed the calendars yet.",
             "Point at it to see the name, for example \"Dentist · 14:30 · in 40 min\"; right-click it for Settings and Quit.",
-            "Drop a mail on it to make an event from it."
+            "Drop a mail on it to make an event from it.",
+            "Mark text in any app and press \"Calendar Menu\" in PopClip's bar to make an event from it."
         ]),
         GuidePart(id: "panel", title: "The panel", picture: "guide-panel", lines: [
             "1 Type a line and press Add to put a new event in your calendar.",
@@ -66,6 +67,13 @@ enum Guide {
             "The panel opens on \"New event from mail\", already filled in: name, start time, place and a note about the mail.",
             "The time is read from the mail and turned into your own time; with no length in the mail, the event lasts one hour.",
             "Check it, then Save; Cancel or Escape throws it away, and the mail stays where it is."
+        ]),
+        GuidePart(id: "text", title: "Marked text into the calendar", picture: "guide-text", lines: [
+            "Mark some text in any app, for example \"Lunch with Karin Fri 12:30\".",
+            "Press \"Calendar Menu\" in PopClip's bar, the button with the small calendar and a plus.",
+            "The panel opens under the small calendar on \"New event from text\", already filled in: name, start time, place and notes.",
+            "A short line is read like the add line; a longer text takes its first line as the name and puts all of it into the notes.",
+            "A line under the title says what the time was read from; check it, then Save; Cancel or Escape throws it away."
         ]),
         GuidePart(id: "details", title: "An event's details", picture: "guide-details", lines: [
             "Click a row to open its details right there.",
@@ -134,6 +142,21 @@ enum Guide {
     ]
 
     static let whatsNew: [Release] = [
+        Release(version: "0.8 (10)", date: "2 Dec 2026", items: [
+            "New: mark text in any app and press the new button \"Calendar Menu\" in PopClip's bar (PopClip shows a bar of buttons when you mark text). The button's picture is a small calendar with a plus.",
+            "New: the panel opens under the small calendar in the menu bar, on a page \"New event from text\", already filled in. Nothing is saved until you press Save; Cancel or Escape throws it away.",
+            "New: a short single line, for example \"Lunch with Karin Fri 12:30\", is read exactly like the add box: the name \"Lunch with Karin\", Friday at 12:30, one hour.",
+            "New: a longer text (several lines) takes its first line as the name. The time is looked for anywhere in the text, the same way as in a dropped mail, also with a time zone: \"1pm ET\" becomes your own time.",
+            "New: a Zoom, Teams or Meet link in the text becomes the place of the event, so after saving the row shows the small Join button.",
+            "New: the whole marked text goes into Notes, so nothing is lost.",
+            "New: a line under the title tells what the time was read from, for example: Read from the text: “Fri 12:30”. If no time was found, it says in orange, with the orange exclamation mark, \"No time found in the text — set Starts.\" and the start is the next full hour.",
+            "New: the event goes into the same calendar as the add box uses (\"New events go into\" in Settings).",
+            "New: other tools can do the same through a link: amscalendarmenu://new?text=<the text>. This works from Alfred, Apple Shortcuts or a key on your Deck Mate.",
+            "New: the PopClip button is installed once; yours is already installed.",
+            "New: the guide has a part \"Marked text into the calendar\" with a picture, and the part \"The menu bar\" has one more line.",
+            "Fixed: a mail that says \"today\" or \"tomorrow\" and is dropped on a later day. Before: the event landed on the day you dropped it. Now: it lands on the day the mail was sent (or the day after, for \"tomorrow\").",
+            "Unchanged: the menu bar item, the panel, the add box, Change and Delete, the key, dropping a mail, and the reminders before calls."
+        ]),
         Release(version: "0.7.1 (9)", date: "1 Dec 2026", items: [
             "New: a second notification when the call starts. Before: only one reminder, 10 minutes (or the minutes you chose) before the start. Now: that one, and at the start time another one with the name of the event and \"Starts now · Home\" (the calendar it is in).",
             "New: the \"Starts now\" notification has the same two buttons: \"Join\" opens the call, \"Show\" opens the panel at that event.",

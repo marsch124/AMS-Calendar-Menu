@@ -34,6 +34,18 @@ final class PanelTests: XCTestCase {
         XCTAssertTrue(app.buttons["changeSave"].exists)
     }
 
+    func testTextPageShowsTitleNoteAndName() {
+        let app = launch("text")
+        let title = app.staticTexts["changeTitle"]
+        XCTAssertTrue(title.waitForExistence(timeout: 10))
+        XCTAssertEqual(title.value as? String ?? title.label, "New event from text")
+        let note = app.staticTexts["mailNote"]
+        XCTAssertTrue(note.exists)
+        XCTAssertTrue((note.value as? String ?? note.label).hasPrefix("Read from the text:"))
+        XCTAssertEqual(app.textFields["changeName"].value as? String, "Lunch with Karin")
+        XCTAssertTrue(app.buttons["changeSave"].exists)
+    }
+
     func testSettingsHasItsThreeTabsAndDone() {
         let app = launch("settings")
         XCTAssertTrue(app.buttons["settingsDone"].waitForExistence(timeout: 10))

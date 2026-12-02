@@ -6,13 +6,15 @@ import CalendarMenuCore
 ///
 /// For pictures and screen tests it can show one of its screens in an ordinary window instead of the menu bar,
 /// always with invented events:
-///   --show panel|add|details|change|delete|mail|refused|settings|reminders|guide|whatsnew|bar   [--numbers] [--day|--night]
+///   --show panel|add|details|change|delete|mail|text|refused|settings|reminders|guide|whatsnew|bar   [--numbers] [--day|--night]
 @main
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var model: AppModel!
     private var status: StatusItemController?
     private var settingsWindow: NSWindow?
     private var showWindow: NSWindow?
+    /// Marked text that arrived before the menu bar item was ready (the link started the app).
+    private var waitingText: String?
 
     static func main() {
         let app = NSApplication.shared
@@ -40,6 +42,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             model.reminderCenter = reminders
             model.syncReminders()
         }
+        if let text = waitingText {
+            waitingText = nil
+            // A moment for the menu bar item to take its place, so the panel opens under it.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in self?.status?.newEvent(fromText: text) }
+        }
+    }
+
+    /// A link `amscalendarmenu://new?text=…` — the PopClip button, Alfred, a Shortcut: the panel opens on
+    /// "New event from text", filled from that text. Nothing is saved until Save.
+    func application(_ application: NSApplication, open urls: [URL]) {
+        guard let text = urls.lazy.compactMap({ MarkedText.text(from: $0) }).first else { return }
+        if let status { status.newEvent(fromText: text) } else if showWindow == nil { waitingText = text }
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { showWindow != nil }
@@ -105,7 +119,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             if what == "details" { model.stage(openEvent: "Dentist") }
             if what == "change" { model.stage(changeEvent: "Dentist") }
             if what == "delete" { model.stage(deleteEvent: "Dentist") }
-            if what == "mail" {
+// Invented text, as marked in another app and sent with the PopClip button.
+            if what == "text" { model.startFromText("Lunch with Karin Fri 12:30") }
+                        if what == "mail" {
                 // An invented mail, as one dropped from Apple Mail: a class at 1pm New York time with a Zoom link.
                 model.startFromMail(MailFile.parse("""
                 Subject: Pottery Live Class starts in 1 hour

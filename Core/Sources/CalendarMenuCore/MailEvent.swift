@@ -325,6 +325,11 @@ public enum MailEvent {
                 let piece = (line as NSString).substring(with: match.range).lowercased()
                 // Only a real date in the line moves the day: a weekday or a month name or a day number with a dot/slash.
                 let hasDay = piece.range(of: "(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|mon|tue|wed|thu|fri|sat|sun|today|tomorrow|\\d+[./-]\\d+)", options: .regularExpression) != nil
+                // "today" and "tomorrow" count from the mail's own day, not from the day the Mac reads it.
+                if piece.contains("today") { return calendar.startOfDay(for: base) }
+                if piece.contains("tomorrow") {
+                    return calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: base)) ?? calendar.startOfDay(for: base)
+                }
                 if hasDay {
                     let parts = calendar.dateComponents([.year, .month, .day], from: date)
                     if let day = calendar.date(from: parts) { return day }

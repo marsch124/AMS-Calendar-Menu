@@ -1,0 +1,8 @@
+AMS Calendar Menu 0.8 makes an event from text you mark in any app.
+In any app, mark a line such as "Lunch with Karin Fri 12:30" and press "Calendar Menu" in PopClip's bar (the small calendar with a plus).
+The panel opens under the small calendar on "New event from text", already filled in: "Lunch with Karin", Friday, 12:30, one hour. The line under the title says Read from the text: "Fri 12:30".
+Now mark a longer text, for example a mail with "1pm ET" and a Zoom link: the name is the first line, the time is turned into yours, the Zoom link is the place, and all the text is in Notes.
+Mark a text with no time: the line under the title says in orange "No time found in the text — set Starts."
+Press "Save": the event appears in the list (with a small Join button when there is a call link). "Cancel" or Escape saves nothing.
+Open Settings, then What's new: it starts with 0.8 (10); How it works has a part "Marked text into the calendar".
+This was checked with invented events and a test copy; a real click in PopClip on your real calendars is for you to try.

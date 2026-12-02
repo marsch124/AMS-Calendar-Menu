@@ -12,8 +12,8 @@ settings:
     DEVELOPMENT_TEAM: D24ENP83QQ
     CODE_SIGN_STYLE: Automatic
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.7.1"
-    CURRENT_PROJECT_VERSION: "9"
+    MARKETING_VERSION: "0.8"
+    CURRENT_PROJECT_VERSION: "10"
 packages:
   CalendarMenuCore:
     path: Core
@@ -56,6 +56,10 @@ targets:
         LSApplicationCategoryType: public.app-category.productivity
         ITSAppUsesNonExemptEncryption: false
         NSHumanReadableCopyright: AMS Calendar Menu
+        # The link other apps use to hand over marked text: amscalendarmenu://new?text=…
+        CFBundleURLTypes:
+          - CFBundleURLName: com.schabbauer.AMSCalendarMenu
+            CFBundleURLSchemes: [amscalendarmenu]
         NSCalendarsFullAccessUsageDescription: AMS Calendar Menu shows your next event, your month and today's list, and adds the events you type.
   AMSCalendarMenuUITests:
     type: bundle.ui-testing

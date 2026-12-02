@@ -218,6 +218,12 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         model.showEvent(id)
     }
 
+    /// Text marked in another app (the PopClip button): the panel opens on "New event from text".
+    func newEvent(fromText text: String) {
+        if !popover.isShown { toggle() }
+        model.startFromText(text)
+    }
+
     // MARK: A mail dropped on the item
 
     func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {

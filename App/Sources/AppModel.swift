@@ -42,6 +42,8 @@ final class AppModel: ObservableObject {
     /// Under the title of "New event from mail": what the time was read from, or that none was found.
     @Published private(set) var mailNote: String?
     @Published private(set) var mailNoteIsWarning = false
+    /// True while the "New event" page was filled from text marked in another app (PopClip), not from a mail.
+    @Published private(set) var newFromText = false
     /// For an event that repeats: this one and all later ones.
     @Published var editLater = false
     @Published private(set) var editProblem: String?
@@ -297,6 +299,7 @@ final class AppModel: ObservableObject {
         editEvent = nil
         editProblem = nil
         editIsNew = false
+        newFromText = false
         mailNote = nil
         mailNoteIsWarning = false
     }
@@ -313,12 +316,36 @@ final class AppModel: ObservableObject {
         editLater = false
         editEvent = nil
         editIsNew = true
+        newFromText = false
         edit = proposal.edit
         if proposal.timeFound, let words = proposal.readFrom {
             mailNote = "Read from the mail: \u{201C}\(words)\u{201D}" + (proposal.join.map { " \u{00B7} \($0.service) link found" } ?? "")
             mailNoteIsWarning = false
         } else {
             mailNote = "No time found in the mail \u{2014} set Starts." + (proposal.join.map { " \($0.service) link found." } ?? "")
+            mailNoteIsWarning = true
+        }
+    }
+
+    // MARK: Text marked in another app (PopClip, Alfred, a Shortcut)
+
+    /// Fills the "New event from text" page from text marked in another app. Nothing is saved until Save.
+    func startFromText(_ text: String) {
+        let target = addCalendar?.id ?? ""
+        let proposal = MarkedText.proposal(from: text, now: sample ? Sample.now : Date(), calendar: calendar, calendarID: target)
+        deleteAskID = nil
+        openEventID = nil
+        editProblem = nil
+        editLater = false
+        editEvent = nil
+        editIsNew = true
+        newFromText = true
+        edit = proposal.edit
+        if proposal.timeFound, let words = proposal.readFrom {
+            mailNote = "Read from the text: \u{201C}\(words)\u{201D}" + (proposal.join.map { " \u{00B7} \($0.service) link found" } ?? "")
+            mailNoteIsWarning = false
+        } else {
+            mailNote = "No time found in the text \u{2014} set Starts." + (proposal.join.map { " \($0.service) link found." } ?? "")
             mailNoteIsWarning = true
         }
     }

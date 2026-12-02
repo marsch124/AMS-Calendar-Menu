@@ -216,6 +216,7 @@ Core rule tests (`swift test --package-path Core`):
 - 0.4 (5), 1 Dec 2026: Menu bar item redrawn as one picture (`BarArt.label`): the app icon's small calendar with three dots in its top bar and today's date number; the text in two small light lines (7.5 points, 8.5 apart, like AMS Mail Menu). Width 43 points with text (before 73), 27 alone; the text costs 16 points (before 46). Room check measures with the new widths. What the text says, hover, clicks, panel, Settings, key and app icon unchanged. Guide, signs and What's new updated.
 - 0.5 (6), 1 Dec 2026: Menu bar item gets colour (his ask: the icon colour, the mosaic on a free day; he picked "Coloured top bar" and "no date outside the icon on a free day"). Top bar red #DC6D66 = something still planned today; mosaic of four tiles (#EC713B, #E974DB, #5D99F2, #F4DA5E; mint left out, no teal) = nothing more today, and then no text: 27 points wide (before 46 with "Mon 30"); no colour = calendars not yet allowed. Dots white; rest ink, chosen from the menu bar's look. The item is drawn by the app, no longer a template image. `BarText.text` is empty when nothing more is planned. Hover, clicks, panel, Settings, key and app icon unchanged. Guide, signs and What's new updated.
 - 0.6 (7), 1 Dec 2026: Drop a mail (from Apple Mail) or text on the menu bar item: page "New event from mail", filled from the mail (section 15).
+- 0.8 (10), 2 Dec 2026: Marked text into the calendar, through PopClip or the link `amscalendarmenu://new?text=…`: page "New event from text" (section 17).
 - 0.7.1 (9), 1 Dec 2026: Second notification "Starts now" at the start time of a call (section 16); Settings switch "Also when it starts".
 - 0.7 (8), 1 Dec 2026: Reminder before calls (section 16): a notification 5/10/15 minutes before an event with a video call link, with Join and Show buttons; Settings block "Reminders before calls".
 
@@ -284,3 +285,33 @@ A click on the body of the notification does the same as "Show". It does not joi
 **Not in pictures mode.** `--show ...` and `--sample` never create a reminder center and never touch the Mac's notifications.
 
 **Test.** `RemindersTests.testOnlyCallsThatStartLaterGetAReminderTenMinutesBefore`: no link, all-day, running, starting inside the window, long ago and far away get none; the right one fires at the right minute with the right id and text; with 5 minutes the call 10 minutes away gets one. 0.7.1 extends it: the "starts now" items (ids `callnow-…`, body "Starts now · Home", fire at the start, also for a call inside the window), and none with the setting off.
+
+## 17. Marked text into the calendar (0.8)
+**What it is.** The person marks text in any app and presses the button "Calendar Menu" in PopClip's bar (PopClip shows a bar of buttons when text is marked). The button's picture is a small calendar with a plus. The app's panel opens under the small calendar in the menu bar, on the page "New event from text", already filled in. Nothing is saved until Save; Cancel or Escape throws it away. It is the same page as "New event from mail" (section 15), with another title.
+
+**The link.** Scheme `amscalendarmenu`, host `new`, query item `text`: `amscalendarmenu://new?text=<the text, percent-encoded>`. It is handled in AppDelegate `application(_:open:)`. Other tools reach the same thing through it: Alfred, Apple Shortcuts, a key on the Deck Mate.
+
+**PopClip snippet** (installed once; his is already installed):
+```
+#popclip
+name: Calendar Menu
+icon: symbol:calendar.badge.plus
+url: amscalendarmenu://new?text=***
+```
+
+**The rule** (Core `MarkedText.proposal(from:now:calendar:calendarID:)`), returning the same `MailEventProposal` as the mail drop:
+- A single line of at most 120 characters that `AddLine.parse` can read: read exactly like the add box. "Lunch with Karin Fri 12:30" = name "Lunch with Karin", Friday 12:30, one hour.
+- Anything else (several lines, longer, or a line the add box cannot read): the mail reading (section 15) with the subject = the first line and the notes = the whole text. The time is found anywhere in the text, the same way as in a dropped mail, also with a time zone ("1pm ET") turned into the Mac's own time.
+- A Zoom, Teams or Meet link (the services of the Join finder) in the text becomes the place, so the row gets the Join button after saving.
+- The whole marked text is put into Notes, so nothing is lost.
+- The event goes into the same calendar as the add box uses ("New events go into").
+
+**The line under the title.** When a time was read: `Read from the text: “Fri 12:30”`, grey, with the symbol `text.cursor`. When none was found: `No time found in the text — set Starts.` in orange with the existing orange exclamation mark; the start is then the next full hour, one hour long.
+
+**Unchanged.** Menu bar item, panel, add box, Change/Delete, the key, dropping a mail, reminders before calls.
+
+**Privacy.** The text is read on the Mac only; nothing is sent anywhere.
+
+**Guide.** Part "Marked text into the calendar" (id `text`, picture `guide-text`, five lines) after "A mail into the calendar"; one more line in "The menu bar". Picture: `--show text`.
+
+**Test.** One data test, `MarkedTextTests` (Core): a single line is read like the add box; a longer text gives the first line as name, the time with its zone, the link as place and the whole text in notes; no time gives the orange note and the next full hour. One screen test finds the page "New event from text", its Cancel and Save by identifier. Checked with invented events and a test copy; a real click in PopClip on real calendars is still to be tried.

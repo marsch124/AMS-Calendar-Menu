@@ -20,9 +20,19 @@ struct PanelView: View {
             } else {
                 addBlock.modifier(GuideNumber(1, on: guideNumbers))
                 listBlock
-                monthBlock
+                // The month and the footer on a soft sand fill: there when wanted, never the loudest thing.
+                VStack(spacing: 6) {
+                    monthBlock
+                    footer.modifier(GuideNumber(6, on: guideNumbers))
+                }
+                .padding(.horizontal, 6)
+                .padding(.top, 6)
+                .padding(.bottom, 4)
+                .background(RoundedRectangle(cornerRadius: 10).fill(Look.monthFill))
             }
-            footer.modifier(GuideNumber(6, on: guideNumbers))
+            if model.access != .allowed || model.edit != nil {
+                footer.modifier(GuideNumber(6, on: guideNumbers))
+            }
         }
         .padding(10)
         .frame(width: 300)
@@ -184,7 +194,7 @@ struct PanelView: View {
             ForEach(Array(model.sections.enumerated()), id: \.element.id) { index, section in
                 // The first day stands on a card of its own: that is where the eye should go.
                 let card = index == 0
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: card ? 2 : 0) {
                     heading(section, index: index, big: card)
                     if section.rows.isEmpty {
                         Text("Nothing planned")
@@ -199,8 +209,10 @@ struct PanelView: View {
                 .padding(card ? 8 : 0)
                 .background {
                     if card {
-                        RoundedRectangle(cornerRadius: 10).fill(colour(of: section).opacity(0.08))
-                        RoundedRectangle(cornerRadius: 10).strokeBorder(colour(of: section).opacity(0.35), lineWidth: 0.5)
+                        // Today: sunny yellow. A day picked in the month: that day's own colour.
+                        let tint = section.kind == .today ? Look.sunny : colour(of: section)
+                        RoundedRectangle(cornerRadius: 10).fill(tint.opacity(section.kind == .today ? 0.26 : 0.08))
+                        RoundedRectangle(cornerRadius: 10).strokeBorder(tint.opacity(0.55), lineWidth: 0.5)
                     }
                 }
                 .modifier(GuideNumber(2 + index, on: guideNumbers))
@@ -260,7 +272,7 @@ struct PanelView: View {
                         .font(.caption2)
                         .foregroundStyle(.tertiary)
                 }
-                .padding(.vertical, 2)
+                .padding(.vertical, model.sections.first?.id == section.id ? 2 : 0)
                 .padding(.horizontal, 2)
                 .background(RoundedRectangle(cornerRadius: 5).fill(countdown != nil ? Look.today.opacity(0.14) : Color.clear))
                 .opacity(over ? 0.45 : 1)

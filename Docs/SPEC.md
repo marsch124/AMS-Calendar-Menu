@@ -1,4 +1,4 @@
-# AMS Calendar Menu 0.6 (7): specification
+# AMS Calendar Menu 0.9 (11): specification
 
 Mac menu bar app. It shows the next event and a small panel with the month and the lists of today and tomorrow. It replaces the menu bar icon of Fantastical for its owner. All example values in this file are invented.
 
@@ -42,12 +42,13 @@ Mac menu bar app. It shows the next event and a small panel with the month and t
 ## 3. The panel (left click)
 From top to bottom:
 1. The add line with a green "Add" button.
-2. The list of today, on a soft orange card.
-3. The list of tomorrow.
+2. The list of today, always on top, on a sunny yellow card (0.9; before: soft orange).
+3. The list of tomorrow, without a card, rows closer together (0.9).
 4. The month with "<", "Today", ">".
 5. The week numbers in a pale blue column at the left of the month.
-6. The bottom line: "Settings..." at the bottom left, "Opens with ⌃⌥C" in the middle, the version at the bottom right.
+6. The month (4, 5) and the bottom line sit on a soft sand-coloured fill (0.9). The bottom line: "Settings..." at the bottom left, "Opens with ⌃⌥C" in the middle, the version at the bottom right.
 - A key press opens the panel from anywhere (see 6a).
+- Every time the panel opens it starts at today (0.9): the clock is read afresh, a picked day is forgotten, the month goes back to this month. At midnight a picked day is forgotten too, and a change of day (also after sleep) is noticed. See section 18.
 - The look (0.2): today first, thin type, thin lines. Before 0.2 the order was add line, month, today, tomorrow, with bold headings.
 - Type: the month name is regular body type; day numbers light (today medium, white on its blue circle); week numbers and weekday heads small and regular; "Today" large and light (title 3); "Tomorrow" medium; times light; names regular; "Settings..." and the version in the small caption size.
 - Lines: the coloured bar of a row is 2.5 points wide and 14 tall; the dots under a day are 3 points; the ring round a picked day is 1 point; a week of the month is 26 points tall; the card has corners of 10 points, a fill of its colour at 8 % and a line of half a point at 35 %.
@@ -64,8 +65,8 @@ From top to bottom:
 
 ### 3.2 The lists
 - Two lists: the picked day and the day after. By default today and tomorrow.
-- The first list stands on a card (orange for today, purple for a picked day); the second list has no card.
-- Heading: the first word in the day's colour ("Today" in orange, "Tomorrow" in purple; for any other day the date itself in purple, for example "Fri 25 Dec"), the rest quietly in grey beside it, for example "Today  Mon 30 Nov" or "Fri 25 Dec  Juldagen". A red day's name is added to the heading. Two holidays on one date are joined with " · ".
+- The first list stands on a card (sunny yellow for today, purple for a picked day; before 0.9 today was soft orange); the second list (tomorrow) has no card and its rows have no extra space between them (0.9).
+- Heading: the first word in the day's colour ("Today" in orange (heading word unchanged in 0.9), "Tomorrow" in purple; for any other day the date itself in purple, for example "Fri 25 Dec"), the rest quietly in grey beside it, for example "Today  Mon 30 Nov" or "Fri 25 Dec  Juldagen". A red day's name is added to the heading. Two holidays on one date are joined with " · ".
 - Order: all-day events first, then by start time, then by title. An event shows on every day it touches.
 - Row: a thin bar in the calendar's colour, the time, then the name right beside it. An event with a video call link also has a small full-colour "Join" button at the right end of the row until it is over (see 3a).
 - Time label: "14:30"; "all day"; "until 02:00" for an event that began the day before and ends on this day; "all day" for one that began earlier and ends later.
@@ -153,6 +154,8 @@ Each part has its own colour (day / night):
 | Add (add line, green line, Add button) | #1F8F3A | #4ADE80 |
 | Month and week numbers, today circle, picked ring | #2F6FDE | #6AA5FF |
 | Today (heading, "in 40 min") | #C2410C | #FB923C |
+| Today card (0.9) | sunny yellow (sunny yellow #F5B700 by day, #FACC15 by night (card at 26 %); sand #F5ECE0 by day, #2C2722 by night) | same family, dark-mode adjusted |
+| Month and bottom line fill (0.9) | soft sand | soft sand, dark-mode adjusted |
 | Tomorrow and other days (heading) | #7C3AED | #B794F6 |
 | Settings, How it works, What's new | #BE185D | #F472B6 |
 | Sundays and red days | #D12B2B | #FF6B6B |
@@ -184,7 +187,8 @@ Calendar colours (bars, dots) are the calendar's own. The main button of a scree
 | Small "Join" button on a row or in a reminder | The event has a video call link; a click opens the call |
 | Orange word "Today" | The list of today |
 | Purple word, e.g. "Tomorrow" | The list of tomorrow or of another day |
-| Soft card with a thin line | The first day of the list: today in orange, a day you picked in purple |
+| Soft card with a thin line | The first day of the list: today in sunny yellow, a day you picked in purple |
+| Soft sand fill | The month and the bottom line, kept quiet |
 | Button in full colour | The main button of the screen |
 
 ## 12. Technical facts
@@ -216,6 +220,7 @@ Core rule tests (`swift test --package-path Core`):
 - 0.4 (5), 1 Dec 2026: Menu bar item redrawn as one picture (`BarArt.label`): the app icon's small calendar with three dots in its top bar and today's date number; the text in two small light lines (7.5 points, 8.5 apart, like AMS Mail Menu). Width 43 points with text (before 73), 27 alone; the text costs 16 points (before 46). Room check measures with the new widths. What the text says, hover, clicks, panel, Settings, key and app icon unchanged. Guide, signs and What's new updated.
 - 0.5 (6), 1 Dec 2026: Menu bar item gets colour (his ask: the icon colour, the mosaic on a free day; he picked "Coloured top bar" and "no date outside the icon on a free day"). Top bar red #DC6D66 = something still planned today; mosaic of four tiles (#EC713B, #E974DB, #5D99F2, #F4DA5E; mint left out, no teal) = nothing more today, and then no text: 27 points wide (before 46 with "Mon 30"); no colour = calendars not yet allowed. Dots white; rest ink, chosen from the menu bar's look. The item is drawn by the app, no longer a template image. `BarText.text` is empty when nothing more is planned. Hover, clicks, panel, Settings, key and app icon unchanged. Guide, signs and What's new updated.
 - 0.6 (7), 1 Dec 2026: Drop a mail (from Apple Mail) or text on the menu bar item: page "New event from mail", filled from the mail (section 15).
+- 0.9 (11), 2 Dec 2026: The panel always opens at today; today always on top on a sunny yellow card; tomorrow without a card; month and bottom line on a sand fill (section 18).
 - 0.8 (10), 2 Dec 2026: Marked text into the calendar, through PopClip or the link `amscalendarmenu://new?text=…`: page "New event from text" (section 17).
 - 0.7.1 (9), 1 Dec 2026: Second notification "Starts now" at the start time of a call (section 16); Settings switch "Also when it starts".
 - 0.7 (8), 1 Dec 2026: Reminder before calls (section 16): a notification 5/10/15 minutes before an event with a video call link, with Join and Show buttons; Settings block "Reminders before calls".
@@ -315,3 +320,12 @@ url: amscalendarmenu://new?text=***
 **Guide.** Part "Marked text into the calendar" (id `text`, picture `guide-text`, five lines) after "A mail into the calendar"; one more line in "The menu bar". Picture: `--show text`.
 
 **Test.** One data test, `MarkedTextTests` (Core): a single line is read like the add box; a longer text gives the first line as name, the time with its zone, the link as place and the whole text in notes; no time gives the orange note and the next full hour. One screen test finds the page "New event from text", its Cancel and Save by identifier. Checked with invented events and a test copy; a real click in PopClip on real calendars is still to be tried.
+
+## 18. Panel starts at today (0.9)
+**Fixed.** Before: a day picked in the month stayed picked overnight, and after the Mac slept the app could miss the change of day, so the card on top could say "Tue 1 Dec" above "Today Wed 2 Dec". Now: every time the panel opens the clock is read afresh, the picked day is forgotten and the month goes back to this month; at midnight (and when the day change is noticed after sleep) a picked day is forgotten too.
+
+**Look.** Today is always on top, on a sunny yellow card (before: soft orange; same card shape as before: corners 10 points, thin line). A day picked in the month still gets a card in its own colour, purple. Tomorrow has no card and its rows sit closer together (no extra space between rows). The month and the bottom line (Settings..., the key, the version) sit on a soft sand-coloured fill, so the month is quieter.
+
+**Unchanged.** Menu bar item, add line, Change and Delete, key, mail and marked text, reminders, Settings.
+
+**Guide and signs.** Part "The panel" says sunny yellow, no card for tomorrow, the sand fill, and that the panel starts at today; the sign "Soft card with a thin line" says yellow for today; new sign "Soft sand fill" = the month and the bottom line, kept quiet. What's new has 0.9 (11).

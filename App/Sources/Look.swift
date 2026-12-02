@@ -9,6 +9,10 @@ enum Look {
     static let month = dynamic(day: 0x2F6FDE, night: 0x6AA5FF)
     /// Today.
     static let today = dynamic(day: 0xC2410C, night: 0xFB923C)
+    /// Today's card: sunny yellow.
+    static let sunny = dynamic(day: 0xF5B700, night: 0xFACC15)
+    /// The soft sand fill under the month, so it stays quiet.
+    static let monthFill = dynamic(day: 0xF5ECE0, night: 0x2C2722)
     /// Tomorrow and any other day.
     static let tomorrow = dynamic(day: 0x7C3AED, night: 0xB794F6)
     /// Settings, How it works, What's new.

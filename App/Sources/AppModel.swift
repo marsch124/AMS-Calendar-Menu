@@ -192,6 +192,7 @@ final class AppModel: ObservableObject {
         now = Date()
         if !calendar.isDate(before, inSameDayAs: now) {
             // A new day: a month left on "this month" follows, and the lists show the new today.
+            pickedDay = nil
             if calendar.isDate(shownMonth, equalTo: before, toGranularity: .month) {
                 shownMonth = MonthGrid.firstDay(of: now, calendar: calendar)
             }
@@ -437,6 +438,12 @@ final class AppModel: ObservableObject {
     func panelOpened() {
         cancelChange()
         deleteAskID = nil
+        // Every opening starts at today: a day picked earlier is forgotten, and the clock is read afresh
+        // (after a night asleep the minute timer may not have told us the day changed).
+        now = Date()
+        pickedDay = nil
+        shownMonth = MonthGrid.firstDay(of: now, calendar: calendar)
+        refresh()
         opened += 1
     }
 

@@ -1,0 +1,7 @@
+AMS Calendar Menu 0.9 always opens at today, and gives the panel a calmer look.
+Open the panel: today stands on top, on a sunny yellow card (before it was soft orange).
+Click another day in the month: that day gets a card in purple. Close the panel and open it again: it starts at today, with this month.
+Tomorrow has no card now, and its lines sit closer together.
+The month and the bottom line (Settings..., the key, the version) sit on a soft sand-coloured fill.
+Leave a day picked in the month over midnight or let the Mac sleep: the panel must never show yesterday on top.
+Open Settings, then What's new: it starts with 0.9 (11); How it works, part "The panel", and the signs list tell the new yellow card and the sand fill.

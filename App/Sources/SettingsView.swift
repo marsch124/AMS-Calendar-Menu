@@ -261,9 +261,11 @@ private struct SignSample: View {
         case .headingToday: Text("Today").font(.callout.weight(.light)).foregroundStyle(Look.today)
         case .headingTomorrow: Text("Tomorrow").font(.caption.weight(.medium)).foregroundStyle(Look.tomorrow)
         case .dayCard:
-            RoundedRectangle(cornerRadius: 6).fill(Look.today.opacity(0.08))
-                .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Look.today.opacity(0.35), lineWidth: 0.5))
+            RoundedRectangle(cornerRadius: 6).fill(Look.sunny.opacity(0.26))
+                .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Look.sunny.opacity(0.55), lineWidth: 0.5))
                 .frame(width: 44, height: 20)
+        case .sandFill:
+            RoundedRectangle(cornerRadius: 6).fill(Look.monthFill).frame(width: 44, height: 20)
         case .joinPill: Text("Join").font(.caption.weight(.semibold)).foregroundStyle(.white)
                 .padding(.horizontal, 7).padding(.vertical, 2).background(Capsule().fill(Look.today))
         case .buttonFull:

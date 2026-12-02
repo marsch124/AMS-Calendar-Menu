@@ -20,7 +20,7 @@ enum SignKind {
     case barCalendar, barCountdown, barTime, barDate, barPlain, barLit
     case todayCircle, pickedRing, redNumber, greyNumber, dots, weekNumber
     case colourBar, paleRow, inMinutes, greenLine, joinPill
-    case headingToday, headingTomorrow, dayCard, buttonFull
+    case headingToday, headingTomorrow, dayCard, sandFill, buttonFull
 }
 
 struct GuideSign: Identifiable {
@@ -45,11 +45,13 @@ enum Guide {
         ]),
         GuidePart(id: "panel", title: "The panel", picture: "guide-panel", lines: [
             "1 Type a line and press Add to put a new event in your calendar.",
-            "2 Today stands on a soft orange card, with the time in front of each name.",
-            "3 The list of tomorrow, below it.",
+            "2 Today always stands on top, on a sunny yellow card, with the time in front of each name.",
+            "3 The list of tomorrow, below it, without a card.",
             "4 The month: use < and > to move, and Today to come back.",
             "5 The pale blue column at the left is the week number.",
-            "6 Settings are at the bottom left, the version at the bottom right.",
+            "6 The month and the bottom line sit on a soft sand fill; Settings are at the bottom left, the version at the bottom right.",
+            "A day you pick in the month gets its own purple card.",
+            "Every time the panel opens it starts at today.",
             "Press Control + Option + C in any app to open the panel with the cursor in the add line.",
             "Opening the app again, from Alfred or a key on your Deck Mate, opens the panel too."
         ]),
@@ -137,11 +139,21 @@ enum Guide {
         GuideSign(kind: .barLit, name: "Small calendar lit up while you hold a mail over it", meaning: "Let go to make an event from the mail"),
         GuideSign(kind: .headingToday, name: "Orange word \"Today\"", meaning: "The list of today"),
         GuideSign(kind: .headingTomorrow, name: "Purple word, e.g. \"Tomorrow\"", meaning: "The list of tomorrow or of another day"),
-        GuideSign(kind: .dayCard, name: "Soft card with a thin line", meaning: "The first day of the list: today in orange, a day you picked in purple"),
+        GuideSign(kind: .dayCard, name: "Soft card with a thin line", meaning: "The first day of the list: today in sunny yellow, a day you picked in purple"),
+        GuideSign(kind: .sandFill, name: "Soft sand fill", meaning: "The month and the bottom line, kept quiet"),
         GuideSign(kind: .buttonFull, name: "Button in full colour", meaning: "The main button of the screen")
     ]
 
     static let whatsNew: [Release] = [
+        Release(version: "0.9 (11)", date: "2 Dec 2026", items: [
+            "Fixed: the panel could show yesterday on top. Before: a day you had picked in the month stayed picked overnight, so the next morning the card on top said \"Tue 1 Dec\" above \"Today Wed 2 Dec\". After the Mac had slept, the app could also miss that the day had changed. Now: every time the panel opens it starts at today. The clock is read afresh, a picked day is forgotten, and the month goes back to this month.",
+            "Fixed: at midnight the app now forgets a picked day too, so the panel never keeps yesterday. Before: a picked day stayed. Now: after midnight it shows today.",
+            "Changed: today is always on top, on a sunny yellow card. Before: the card was soft orange. A day you pick in the month still gets a card in its own colour, purple.",
+            "Changed: tomorrow has no card any more, and its lines sit closer together. Before: tomorrow stood on a plain list with extra space between the rows. Now: no extra space between the rows.",
+            "Changed: the month and the bottom line (Settings…, the key, the version) sit on a soft sand-coloured fill. Before: they stood on the plain panel, as loud as the lists. Now the month is quieter and the lists of the days stand out.",
+            "Changed: the guide parts \"The panel\" and the signs list now say sunny yellow for today and show the sand fill.",
+            "Unchanged: the menu bar item, the add box, Change and Delete, the key, dropping a mail, marked text, the reminders before calls and Settings."
+        ]),
         Release(version: "0.8 (10)", date: "2 Dec 2026", items: [
             "New: mark text in any app and press the new button \"Calendar Menu\" in PopClip's bar (PopClip shows a bar of buttons when you mark text). The button's picture is a small calendar with a plus.",
             "New: the panel opens under the small calendar in the menu bar, on a page \"New event from text\", already filled in. Nothing is saved until you press Save; Cancel or Escape throws it away.",

@@ -144,6 +144,10 @@ enum Guide {
     ]
 
     static let whatsNew: [Release] = [
+        Release(version: "0.10.1 (15)", date: "8 Dec 2026", items: [
+            "New: How it works starts with a line that opens this app's course - a practice screen in the browser where you try every part without touching your own data.",
+            "Unchanged: everything else, including the menu bar item, the panel, Settings, the key and the app icon."
+        ]),
         Release(version: "0.10 (14)", date: "8 Dec 2026", items: [
             "Changed: the menu bar item takes less room. Before: while something was still planned today, a text stood beside the small calendar in two small lines (\"18:\" over \"00\", or \"40\" over \"min\"), and the item was 42 to 43 points wide. Now: nothing stands beside the small calendar any more, and the item is always 26 points wide, 16 to 17 points narrower than before with a text.",
             "New: the time of the next event is now inside the small calendar. Before: the number inside was today's date. Now, with a red top bar (something with a time is still planned today), the number is the start time: the hours big and the minutes small and raised, for example \"18\" with a small raised \"00\", or \"14\" with a small raised \"30\" for 14:30. There is no colon.",

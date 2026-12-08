@@ -161,6 +161,11 @@ struct SettingsView: View {
     private var guideTab: some View {
         ScrollView {   // --signs (pictures only): leaves the parts out, so the signs can be photographed
             VStack(alignment: .leading, spacing: 14) {
+                if let course = URL(string: "https://claude.ai/artifact/WdnwM4SFiXycaxHeRvNJkj") {
+                    Link("Course: learn it with a practice screen", destination: course)
+                        .font(.callout.weight(.semibold)).foregroundStyle(Look.settings)
+                        .accessibilityIdentifier("guide-course")
+                }
                 ForEach(CommandLine.arguments.contains("--signs") ? [] : Guide.parts) { part in
                     VStack(alignment: .leading, spacing: 4) {
                         heading(part.title)

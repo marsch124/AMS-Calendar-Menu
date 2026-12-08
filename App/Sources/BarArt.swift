@@ -1,8 +1,10 @@
 import AppKit
 
-/// The drawings of the menu bar item: the small calendar (the app icon's own drawing, with its three small dots in
-/// the top bar) and the short text beside it as two small thin lines, one over the other ("14:" over "30").
-/// The text has the size, weight and line spacing of AMS Mail Menu's time, so the two items look like a pair.
+/// The drawing of the menu bar item: the small calendar (the app icon's own drawing, with its three small dots in
+/// the top bar) and ONE number below. While something is still planned today that number is the time it starts,
+/// the hours big and the minutes small and raised ("18" with a small "00"; in the last hour "40" with a small "m").
+/// Otherwise it is today's date. Nothing stands beside the small calendar (his pick 1 of 3, 8 Dec 2026), so the
+/// item is always the same width.
 /// The top bar carries colour (his pick 2 of 3, 1 Dec 2026): red while something is still planned today, a mosaic
 /// when nothing more is. So the item is a picture with its own colours; its lines and text are drawn black by day
 /// and white at night to match the menu bar.
@@ -23,14 +25,12 @@ enum BarArt {
     static let step: CGFloat = 0.92
     /// The line weight in points (the app icon's 1.9 line is made for a big tile; a menu bar line is thinner).
     static let line: CGFloat = 1.15
-    /// The room between the small calendar and the text — the same as between Mail Menu's envelope and its time.
-    static let gap: CGFloat = 3
-    /// How big the text's letters are, and how far its two lines stand apart — the same as in AMS Mail Menu.
-    static let textPoints: CGFloat = 7.5
-    static let lineHeight: CGFloat = 8.5
-    /// How wide the whole item is in the menu bar while it shows the small calendar alone (measured: the picture's
-    /// 18 points and the room the Mac puts round every item).
-    static let aloneWidth = 26.0
+    /// The time inside the small calendar: the big part (hours, or minutes left), in narrow letters so two digits
+    /// and the raised part fit between the page's lines.
+    static let bigPoints: CGFloat = 6.6
+    /// The small raised part (the minutes of a time, or "m"), and how far it is raised.
+    static let smallPoints: CGFloat = 4.4
+    static let raise: CGFloat = 1.9
 
     /// The three small dots in the top bar, on the 24 grid: centre x, centre y, radius — on purpose not in line and
     /// not the same size (his pick 2 for the app icon, 30 Nov 2026). `Tools/make-icon.swift` holds the same numbers.
@@ -53,8 +53,9 @@ enum BarArt {
     /// The colour of the lines and the text: the menu bar's own, white on a dark bar and black on a light one.
     static func ink(dark: Bool) -> NSColor { dark ? .white : .black }
 
-    /// The small calendar: the page, two rings, the top bar with its three dots, and today's date number below.
-    static func mark(day: Int, top: Top, dark: Bool) -> NSImage {
+    /// The small calendar: the page, two rings, the top bar with its three dots, and one number below:
+    /// the time inside (`inside`, a big and a small raised part) when there is one, else today's date number.
+    static func mark(day: Int, top: Top, inside: (big: String, small: String) = ("", ""), dark: Bool) -> NSImage {
         // The drawing uses the grid from x 3.6 to 20.4 and from y 3.4 to 20.0.
         let width = ceil(16.8 * step + line + 1)
         let ink = ink(dark: dark)
@@ -99,56 +100,35 @@ enum BarArt {
                 NSBezierPath(ovalIn: NSRect(x: dot.x - dot.r, y: dot.y - dot.r, width: 2 * dot.r, height: 2 * dot.r)).fill()
             }
             context.restoreGState()
-            let font = NSFont.systemFont(ofSize: 7, weight: .semibold)
-            let text = NSAttributedString(string: "\(day)", attributes: [.font: font, .foregroundColor: ink])
             // The digits' middle sits in the middle of the body: between the top bar (11) and the page's lower
             // edge (20) on the grid.
             // 0.9.1: the digits' INK (not their text box) is centred, across and up-down, in the body.
             let middle = (height - 16.6 * step) / 2 + (15.5 - 3.4) * step - 0.75 // a tad higher (his eye, 2 Dec)
-            let glyphs = CTLineGetImageBounds(CTLineCreateWithAttributedString(text), nil)
-            text.draw(at: NSPoint(x: width / 2 - (glyphs.minX + glyphs.maxX) / 2,
-                                  y: middle - font.ascender + (glyphs.minY + glyphs.maxY) / 2))
-            return true
-        }
-        image.isTemplate = false
-        image.accessibilityDescription = "Calendar"
-        return image
-    }
-
-    /// The text as two small thin lines, both starting at the same left edge.
-    static func stacked(top: String, bottom: String, dark: Bool) -> NSImage {
-        let font = NSFont.monospacedDigitSystemFont(ofSize: textPoints, weight: .light)
-        let attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: ink(dark: dark)]
-        let upper = NSAttributedString(string: top, attributes: attributes)
-        let lower = NSAttributedString(string: bottom, attributes: attributes)
-        let width = ceil(max(upper.size().width, lower.size().width))
-        let image = NSImage(size: NSSize(width: width, height: height), flipped: false) { _ in
-            let base = (height - 2 * lineHeight) / 2 + font.descender + 0.5
-            if bottom.isEmpty {
-                // One word alone stands in the middle.
-                upper.draw(at: NSPoint(x: 0, y: base + lineHeight / 2))
+            if inside.big.isEmpty {
+                let font = NSFont.systemFont(ofSize: 7, weight: .semibold)
+                let text = NSAttributedString(string: "\(day)", attributes: [.font: font, .foregroundColor: ink])
+                let glyphs = CTLineGetImageBounds(CTLineCreateWithAttributedString(text), nil)
+                text.draw(at: NSPoint(x: width / 2 - (glyphs.minX + glyphs.maxX) / 2,
+                                      y: middle - font.ascender + (glyphs.minY + glyphs.maxY) / 2))
             } else {
-                lower.draw(at: NSPoint(x: 0, y: base))
-                upper.draw(at: NSPoint(x: 0, y: base + lineHeight))
+                // The time: the whole of it is centred across; up-down the BIG digits are centred, the small part
+                // stands raised beside them.
+                let font = NSFont.systemFont(ofSize: bigPoints, weight: .semibold, width: .condensed)
+                let small = NSFont.systemFont(ofSize: smallPoints, weight: .semibold, width: .condensed)
+                let big = NSAttributedString(string: inside.big, attributes: [.font: font, .foregroundColor: ink])
+                let text = NSMutableAttributedString(attributedString: big)
+                text.append(NSAttributedString(string: inside.small, attributes: [
+                    .font: small, .foregroundColor: ink, .baselineOffset: raise, .kern: 0.15,
+                ]))
+                let all = CTLineGetImageBounds(CTLineCreateWithAttributedString(text), nil)
+                let digits = CTLineGetImageBounds(CTLineCreateWithAttributedString(big), nil)
+                text.draw(at: NSPoint(x: width / 2 - (all.minX + all.maxX) / 2,
+                                      y: middle - font.ascender + (digits.minY + digits.maxY) / 2))
             }
             return true
         }
         image.isTemplate = false
-        return image
-    }
-
-    /// The whole item as ONE picture: the small calendar and, when there is a text, its two lines beside it.
-    static func label(day: Int, top: Top, text: (top: String, bottom: String) = ("", ""), dark: Bool) -> NSImage {
-        let calendar = mark(day: day, top: top, dark: dark)
-        guard !(text.top.isEmpty && text.bottom.isEmpty) else { return calendar }
-        let words = stacked(top: text.top, bottom: text.bottom, dark: dark)
-        let image = NSImage(size: NSSize(width: calendar.size.width + gap + words.size.width, height: height), flipped: false) { _ in
-            calendar.draw(in: NSRect(origin: .zero, size: calendar.size))
-            words.draw(in: NSRect(x: calendar.size.width + gap, y: 0, width: words.size.width, height: height))
-            return true
-        }
-        image.isTemplate = false
-        image.accessibilityDescription = "Calendar " + text.top + " " + text.bottom
+        image.accessibilityDescription = inside.big.isEmpty ? "Calendar" : "Calendar " + inside.big + " " + inside.small
         return image
     }
 }

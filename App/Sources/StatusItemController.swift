@@ -3,10 +3,10 @@ import Combine
 import SwiftUI
 import CalendarMenuCore
 
-/// The item in the menu bar: the small calendar of the app icon (three dots in its top bar, today's date number below)
-/// and one short text beside it in two small lines ("40" over "min", "14:" over "30").
-/// Its top bar is red while something is still planned today; when nothing more is, it is a mosaic and no text
-/// stands beside it. In a menu bar too full for the text, the small calendar alone.
+/// The item in the menu bar: the small calendar of the app icon (three dots in its top bar, one number below).
+/// Its top bar is red while something is still planned today, and the number is then the time it starts ("18" with
+/// a small raised "00"; "40" with a small "m" in the last hour). When nothing more is planned the top bar is a
+/// mosaic and the number is today's date. Nothing stands beside it, so it is always the same width.
 /// A click opens the panel; a right-click opens a short menu.
 final class StatusItemController: NSObject, NSPopoverDelegate {
     private var item: NSStatusItem!
@@ -15,16 +15,12 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
     private let openSettingsAction: () -> Void
     private var bag = Set<AnyCancellable>()
     private var drawnKey = ""
-    /// Whether the item shows its text right now (false: the small calendar alone).
-    private var showsText = false
     /// Tells when the menu bar turns light or dark, so the lines and the text are drawn in the right colour.
     private var lookWatch: NSKeyValueObservation?
     private var placeTimer: Timer?
     /// Since when the item has been out of sight (nil while it is seen).
     private var unseenSince: Date?
     private var repairing = false
-    /// After the Mac hid the item while it showed its text: no text until then.
-    private var squeezedUntil: Date?
     /// The app that had the keyboard when the panel opened; it gets it back when the panel closes.
     private var previousApp: NSRunningApplication?
 
@@ -74,7 +70,7 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
             button.target = self
             button.action = #selector(clicked)
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
-            // The small calendar and the text are one picture (BarArt.label); the button has no title of its own.
+            // The small calendar with its number is one picture (BarArt.mark); the button has no title of its own.
             button.imagePosition = .imageOnly
             button.setAccessibilityIdentifier("calendarMenuStatusItem")
             // A mail (or a piece of text) dropped on the item becomes a new event. A see-through layer over the button
@@ -91,9 +87,8 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
 
     private func redraw(force: Bool) {
         guard let button = item?.button else { return }
-        var text = model.access == .allowed ? model.barText : ""
-        // A full menu bar: the text is left out and only the small calendar shows. The words stay under the pointer.
-        if !text.isEmpty && !textFits(text, in: button) { text = "" }
+        // The time of the next event stands inside the small calendar; with none, today's date does.
+        let text = model.access == .allowed ? model.barText : ""
         let top = model.barTop
         // The picture brings its own colours, so its lines and text follow the menu bar's look: white on a dark bar.
         let dark = button.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua, .vibrantLight, .vibrantDark]).map {
@@ -103,39 +98,7 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         button.toolTip = model.barHover
         guard force || key != drawnKey else { return }
         drawnKey = key
-        button.image = BarArt.label(day: model.dayNumber, top: top, text: BarText.lines(text), dark: dark)
-        showsText = !text.isEmpty
-    }
-
-    /// Whether the menu bar has room for the text beside the small calendar.
-    /// On a Mac with a notch every item left of this one moves towards the notch by the text's width; when the leftmost
-    /// would end up behind it, the Mac hides an item — often this one. Without a notch there is always room.
-    private func textFits(_ text: String, in button: NSStatusBarButton) -> Bool {
-        if squeezedUntil.map({ Date() < $0 }) == true { return false }
-        guard let screen = button.window?.screen ?? NSScreen.main, let right = screen.auxiliaryTopRightArea else { return true }
-        // How much wider the two small lines make the item: the room before them and their own width.
-        let lines = BarText.lines(text)
-        let textWidth = Double(BarArt.gap + BarArt.stacked(top: lines.top, bottom: lines.bottom, dark: false).size.width)
-        guard let leftmost = Self.leftmostItem(on: screen) else { return true }
-        // How much wider the item gets: nothing while it already shows a text, the text's width while it shows
-        // only the small calendar, and its whole width while it is not in the bar yet (or out of sight).
-        let inSight = button.window?.occlusionState.contains(.visible) == true
-        let extra: Double
-        if !inSight { extra = BarArt.aloneWidth + textWidth } else if !showsText { extra = textWidth } else { extra = 0 }
-        return BarPlace.hasRoom(leftmost: leftmost, limit: Double(right.minX), extra: extra)
-    }
-
-    /// The left edge of the leftmost menu bar item that is in sight on a screen.
-    private static func leftmostItem(on screen: NSScreen) -> Double? {
-        guard let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] else { return nil }
-        var leftmost: Double?
-        for window in list where (window[kCGWindowLayer as String] as? Int) == 25 {
-            guard let bounds = window[kCGWindowBounds as String] as? [String: Any],
-                  let x = bounds["X"] as? Double, let height = bounds["Height"] as? Double, height <= 40,
-                  x >= Double(screen.frame.minX), x < Double(screen.frame.maxX) else { continue }
-            leftmost = min(leftmost ?? x, x)
-        }
-        return leftmost
+        button.image = BarArt.mark(day: model.dayNumber, top: top, inside: BarText.inside(text), dark: dark)
     }
 
     /// The Mac can move the item's saved place to the far left of the bar, where it is out of sight
@@ -144,13 +107,6 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         guard !repairing, !popover.isShown, let item else { return }
         let visible = item.button?.window?.occlusionState.contains(.visible) == true
         if visible { unseenSince = nil } else if unseenSince == nil { unseenSince = Date() }
-        // Out of sight with its text for 10 seconds: the bar got fuller. Only the small calendar for the next 10 minutes.
-        if !visible, showsText, let since = unseenSince, Date().timeIntervalSince(since) >= BarPlace.patience {
-            squeezedUntil = Date().addingTimeInterval(600)
-            unseenSince = nil
-        }
-        // The text comes and goes with the room in the bar, so look again every few seconds.
-        redraw(force: false)
         let saved = (UserDefaults.standard.object(forKey: Self.placeKey) as? NSNumber)?.doubleValue
         let unseen = unseenSince.map { Date().timeIntervalSince($0) } ?? 0
         guard BarPlace.needsRepair(saved: saved, visible: visible, unseenSeconds: unseen) else { return }

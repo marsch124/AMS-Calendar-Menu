@@ -1,4 +1,4 @@
-# AMS Calendar Menu 0.9 (11): specification
+# AMS Calendar Menu 0.10 (14): specification
 
 Mac menu bar app. It shows the next event and a small panel with the month and the lists of today and tomorrow. It replaces the menu bar icon of Fantastical for its owner. All example values in this file are invented.
 
@@ -8,35 +8,33 @@ Mac menu bar app. It shows the next event and a small panel with the month and t
 - Reads, adds, changes and deletes events through Apple's EventKit with full calendar access.
 
 ## 2. The menu bar item
-- A small calendar showing today's date number with a coloured top bar, and, only while something is still planned today, beside it ONE short text in two small lines.
-- The whole item is ONE picture drawn by the app (`BarArt.label`), no longer a template image the Mac paints. The app picks the ink, black or white, from the menu bar's own look (`button.effectiveAppearance`) and redraws when that changes, so it is right by day and by night.
-- The small calendar is the app icon's own drawing, on the 24 grid (one step = 0.92 points, line weight 1.15 points, the picture is 18 points tall): a page with two rings on top, three small dots in its top bar, a line under the top bar at y 11, and today's date number below it in 7-point semibold. The dots, on purpose not in a line and not the same size, sit at (10.0, 8.75, r 0.78), (12.1, 8.2, r 0.85) and (14.05, 8.95, r 0.74), the same places as in the app icon. The app icon itself shows one dot for today where the menu bar shows the date number.
-- The top bar (the page above y 10.9 on the 24 grid) is filled with colour (0.5); the three dots in it are white. Frame, rings, line, date number and the text beside it are ink (black by day, white at night). The colour state is `BarArt.Top`, three values:
+- A small calendar with a coloured top bar and ONE number inside it. Nothing stands beside it (0.10; before: while something was still planned today, a text in two small lines stood beside it).
+- The whole item is ONE picture drawn by the app (`BarArt.mark(day:top:inside:dark:)`), no longer a template image the Mac paints. The app picks the ink, black or white, from the menu bar's own look (`button.effectiveAppearance`) and redraws when that changes, so it is right by day and by night.
+- The small calendar is the app icon's own drawing, on the 24 grid (one step = 0.92 points, line weight 1.15 points, the picture is 18 points tall): a page with two rings on top, three small dots in its top bar, a line under the top bar at y 11, and one number below it: today's date in 7-point semibold, centred (mosaic or plain top bar), or the time inside (red top bar, see below). The dots, on purpose not in a line and not the same size, sit at (10.0, 8.75, r 0.78), (12.1, 8.2, r 0.85) and (14.05, 8.95, r 0.74), the same places as in the app icon. The app icon itself shows one dot for today where the menu bar shows the date number.
+- The top bar (the page above y 10.9 on the 24 grid) is filled with colour (0.5); the three dots in it are white. Frame, rings, line, the number inside are ink (black by day, white at night). The colour state is `BarArt.Top`, three values:
   - `.planned`: RED, coral red #DC6D66. Something is still planned today: an event with a time that has not started yet.
   - `.free`: MOSAIC, four tiles side by side: orange-red #EC713B, pink #E974DB, blue #5D99F2, yellow #F4DA5E. The tiles split at x 8.6, 12.9 and 16.6. Applies when nothing more is planned today (a free day, or the evening after the last event). The mint tile of the owner's picture is left out on purpose (no teal).
   - `.plain`: NO colour, a plain top bar with the thin line under it (as in 0.4). Applies when the Mac has not yet allowed the app to read the calendars.
-- So a small calendar alone has two meanings, told apart by colour: mosaic = nothing more planned today; red = something is planned but the menu bar is too full for the text.
-- The text stands in two lines, one over the other: 7.5 points, light, monospaced digits, lines 8.5 points apart, the same size, weight and spacing as the time in AMS Mail Menu, so the two look like a pair. A time splits after its colon ("18:" over "00"); any other text splits at its first space ("40" over "min") (`BarText.lines` in Core, test `testTheBarTextInTwoLines`).
-- On a free day there is NO text (0.5; before 0.5 it was today's date, "Mon 30", beside the calendar): `BarText.text` returns an empty text when nothing more is planned (test `testNoMoreEventsToday`). Today's date is still the number inside the small calendar.
-- Between the small calendar and the text: 3 points of room.
-- Widths, measured in the real menu bar: 26 points alone (also on a free day; 0.4: 45 with "Mon 30" on a free day), 42 to 43 points with a text (0.3: 73 with "18:00"). The text costs 16 points (0.3: 46).
+- The number inside has two meanings, told apart by the top bar's colour and by its shape (0.10): red top bar + a number with a small raised part = a time or minutes; mosaic or plain top bar + a plain number = today's date. The small calendar with a red top bar no longer has the second meaning "the menu bar is too full" (removed in 0.10).
+- Red top bar: the number is the start time of the next event, the hours big (6.6-point semibold, narrow digits) and the minutes small (4.4-point semibold, narrow digits) and raised by 1.9 points; no colon; centred across the body under the top bar. 14:30 shows "14" with a small raised "30".
+- In the last 60 minutes before the start it counts down: the minutes big and a small raised "m", for example "40" with a small raised "m". Same letters as above.
+- Mosaic top bar (nothing more planned today): today's date, 7-point semibold, centred, as before. Top bar without colour (calendars not allowed yet): today's date, as before.
+- So today's date is NOT in the menu bar while something is still planned today; it stands in the panel, in the heading of Today's card, beside the word "Today".
+- The code: `BarText.inside(_:)` in Core returns (big, small): "14:30" gives ("14","30"), "40 min" gives ("40","m"), "" gives ("",""). It replaces `BarText.lines` (removed in 0.10). Test `testTheTimeInsideTheSmallCalendar` (before: `testTheBarTextInTwoLines`). `BarText.text` still gives "40 min", "14:30" or an empty text (test `testNoMoreEventsToday`). Removed in 0.10: `BarArt.label`, `BarArt.stacked`, `StatusItemController.textFits`, `BarPlace.hasRoom`.
+- Width: always 26 points, with or without a time (before 0.10: 42 to 43 points with a text; 0.4: 43 with a text, 27 alone; 0.3: 73 with "18:00"). Nothing costs room in the menu bar any more.
 - The next event is the earliest event of today that has a time and starts after now. Ties go to the shorter title in alphabetical order.
 - All-day events never count. An event that is already running does not count; the bar looks ahead to the next start. An event of another day never counts.
 - Minutes = time to the start, rounded up, never less than 1.
 - Text:
-  - minutes 60 or fewer: "40 min"
-  - more than 60 minutes: the start time, for example "14:30"
-  - no next event today: no text (0.4 and before: today's date, "Mon 30"); the mosaic top bar says it
+  - minutes 60 or fewer: "40 min" (inside the small calendar: "40" with a small raised "m")
+  - more than 60 minutes: the start time, for example "14:30" (inside: "14" with a small raised "30")
+  - no next event today: no text; the mosaic top bar says it and the number inside is today's date (0.4 and before: the date stood beside the icon)
 - Pointing at the item shows: "Dentist · 14:30 · in 40 min" (the "in ..." part only within the last 60 minutes), "Dentist · 14:30" when further away, or "Nothing more today".
 - The item is refreshed every minute and whenever the calendars change.
 - If the item is out of sight for 10 seconds and its saved place is above 1000 (the far-left group, behind the notch), it is moved back to its starting place (447 from the right end of the screen).
 
 ### A full menu bar
-- On a Mac with a notch the menu bar ends at the notch. A text beside the small calendar (16 points since 0.4, 46 before; none on a free day since 0.5) moves every item on its left towards the notch; when the leftmost one would end up behind it, the Mac hides an item, often this one.
-- So before it shows a text, the app measures: the left edge of the leftmost item in sight, minus the room the text needs (3 points plus the width of its two lines, about 13), must stay at least 2 points right of where the room beside the notch begins (`BarPlace.hasRoom`, `StatusItemController.textFits`). An item not in sight counts its whole width (27 plus that). If not, only the small calendar shows, with its red top bar. The words are still under the pointer and in the panel.
-- It looks again every 5 seconds and with every change, so the text comes back by itself when there is room.
-- If the Mac hides the item anyway while it shows a text (for 10 seconds), the app shows only the small calendar for the next 10 minutes.
-- A screen without a notch always has room.
+- Since 0.10 the item never grows: it is always 26 points wide, so there is nothing to measure. The room check (`BarPlace.hasRoom`, `StatusItemController.textFits`) and the rule "only the small calendar for 10 minutes after the Mac hid it" are removed.
 - The item's starting place is 447 points from the right end of the screen. If the Mac ever moves its saved place to the far left group (above 1000) and it is out of sight for 10 seconds, the app puts it back there.
 
 ## 3. The panel (left click)
@@ -169,11 +167,10 @@ Calendar colours (bars, dots) are the calendar's own. The main button of a scree
 ## 11. Signs in this app
 | Sign | Meaning |
 |---|---|
-| Small calendar with a red top bar | Something is still planned today; alone, without a text: the menu bar is too full for the text |
-| Small calendar with a mosaic top bar | Nothing more is planned today; no text stands beside it |
-| Small calendar without colour | The Mac has not allowed the calendars yet |
-| Minutes in the menu bar, "40" over "min" | Time until the next event, in its last hour; the text stands in two small lines |
-| A time in the menu bar, "14:" over "30" | When the next event starts; the text stands in two small lines |
+| Red top bar and a time, e.g. 14 with a small raised 30 | Something is still planned today; the next event starts at 14:30 |
+| Red top bar and minutes, e.g. 40 with a small raised m | The next event starts in 40 minutes; shown in its last hour |
+| Mosaic top bar and a plain number | Nothing more is planned today; the number is today's date |
+| Small calendar without colour | The Mac has not allowed the calendars yet; the number is today's date |
 | Filled blue circle | Today |
 | Blue ring | The day you picked |
 | Red number in the month | A Sunday or a Swedish public holiday (not the red top bar of the menu bar) |
@@ -200,7 +197,7 @@ Calendar colours (bars, dots) are the calendar's own. The main button of a scree
 
 ## 13. What is tested
 Core rule tests (`swift test --package-path Core`):
-- Bar text: countdown threshold, start time, date, all-day and running events, hover text, the two lines (`testTheBarTextInTwoLines`), nothing more planned gives an empty text (`testNoMoreEventsToday`). The Core package has 46 tests.
+- Bar text: countdown threshold, start time, date, all-day and running events, hover text, the time inside the small calendar (`testTheTimeInsideTheSmallCalendar`), nothing more planned gives an empty text (`testNoMoreEventsToday`). The Core package has 46 tests (one replaced in 0.10, same number).
 - Month: Monday first, week numbers, grey days, red days, today.
 - Lists: ordering, headings, time labels, over, countdown, dots, details line.
 - Add line: English and Swedish words, dates, times, ranges, defaults, preview.
@@ -220,6 +217,9 @@ Core rule tests (`swift test --package-path Core`):
 - 0.4 (5), 1 Dec 2026: Menu bar item redrawn as one picture (`BarArt.label`): the app icon's small calendar with three dots in its top bar and today's date number; the text in two small light lines (7.5 points, 8.5 apart, like AMS Mail Menu). Width 43 points with text (before 73), 27 alone; the text costs 16 points (before 46). Room check measures with the new widths. What the text says, hover, clicks, panel, Settings, key and app icon unchanged. Guide, signs and What's new updated.
 - 0.5 (6), 1 Dec 2026: Menu bar item gets colour (his ask: the icon colour, the mosaic on a free day; he picked "Coloured top bar" and "no date outside the icon on a free day"). Top bar red #DC6D66 = something still planned today; mosaic of four tiles (#EC713B, #E974DB, #5D99F2, #F4DA5E; mint left out, no teal) = nothing more today, and then no text: 27 points wide (before 46 with "Mon 30"); no colour = calendars not yet allowed. Dots white; rest ink, chosen from the menu bar's look. The item is drawn by the app, no longer a template image. `BarText.text` is empty when nothing more is planned. Hover, clicks, panel, Settings, key and app icon unchanged. Guide, signs and What's new updated.
 - 0.6 (7), 1 Dec 2026: Drop a mail (from Apple Mail) or text on the menu bar item: page "New event from mail", filled from the mail (section 15).
+- 0.10 (14), 8 Dec 2026: The time of the next event moves INSIDE the small calendar (his ask: less room in the menu bar; he picked option 1 of one picture). Red top bar: hours big, minutes small and raised ("14" with "30"); last 60 minutes: minutes big and a small raised "m"; mosaic and plain top bar: today's date as before. Nothing stands beside the item: always 26 points (before 42 to 43 with a text). Removed: the room check and the 10-minute rule (`BarPlace.hasRoom`, `StatusItemController.textFits`, `BarArt.label`, `BarArt.stacked`, `BarText.lines`); `BarText.inside(_:)` and `BarArt.mark(day:top:inside:dark:)` added. Repair of a hidden item, hover, clicks, panel and the rest unchanged. Guide part, signs (four bar rows) and What's new updated.
+- 0.9.2 (13), 2 Dec 2026: Tomorrow in the panel is grey and regular weight.
+- 0.9.1 (12), 2 Dec 2026: The date number in the bar mark is centred in the white area under the top bar.
 - 0.9 (11), 2 Dec 2026: The panel always opens at today; today always on top on a sunny yellow card; tomorrow without a card; month and bottom line on a sand fill (section 18).
 - 0.8 (10), 2 Dec 2026: Marked text into the calendar, through PopClip or the link `amscalendarmenu://new?text=…`: page "New event from text" (section 17).
 - 0.7.1 (9), 1 Dec 2026: Second notification "Starts now" at the start time of a call (section 16); Settings switch "Also when it starts".

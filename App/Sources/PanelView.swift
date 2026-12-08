@@ -547,10 +547,9 @@ struct BarSampleView: View {
     let dayNumber: Int
     @Environment(\.colorScheme) private var scheme
     private let rows: [(BarArt.Top, String, String)] = [
-        (.planned, "40 min", "In the last hour before your next event"),
-        (.planned, "14:30", "Earlier: the time it starts"),
-        (.free, "", "Nothing more planned today"),
-        (.planned, "", "When the menu bar is too full for the text"),
+        (.planned, "14:30", "Something is planned: the time it starts"),
+        (.planned, "40 min", "In its last hour: the minutes until it starts"),
+        (.free, "", "Nothing more planned today: today's date"),
         (.plain, "", "Before the Mac has allowed the calendars"),
     ]
 
@@ -559,7 +558,7 @@ struct BarSampleView: View {
             ForEach(rows, id: \.2) { row in
                 HStack(spacing: 10) {
                     HStack(spacing: 0) {
-                        Image(nsImage: BarArt.label(day: dayNumber, top: row.0, text: BarText.lines(row.1), dark: scheme == .dark))
+                        Image(nsImage: BarArt.mark(day: dayNumber, top: row.0, inside: BarText.inside(row.1), dark: scheme == .dark))
                     }
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)

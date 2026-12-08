@@ -1,0 +1,4 @@
+AMS Calendar Menu 0.10 puts the time of your next meeting inside the small calendar, so the item takes less room in the menu bar.
+Look at the menu bar: with a red top bar, the number inside is the start time (the hours big, the minutes small and raised); in the last hour it shows the minutes with a small raised m. Nothing stands beside the small calendar any more.
+When nothing more is planned today, the top bar is many colours and the number is today's date again; today's date also stands in the panel, at the top of Today's card, beside the word Today.
+Open Settings, then What's new: it starts with 0.10 (14).

@@ -25,22 +25,23 @@ public enum BarText {
     }
 
     /// "40 min" in the last hour before the next event, "14:30" earlier, and no text at all when nothing more
-    /// comes today (his words, 1 Dec 2026: "no date outside the icon if free day" — the date is the number in the calendar).
+    /// comes today (the small calendar then shows today's date). Since 0.10 the text stands INSIDE the small
+    /// calendar (`inside`), not beside it.
     public static func text(events: [DayEvent], now: Date, calendar: Calendar) -> String {
         guard let event = next(events: events, now: now, calendar: calendar) else { return "" }
         let m = minutes(to: event, now: now)
         return m <= countdownFrom ? "\(m) min" : Clock.time(event.start, calendar)
     }
 
-    /// The bar text as two small lines, one over the other: "14:" over "30", "40" over "min", "Mon" over "30".
-    /// A time splits after its colon (the colon stays on the top line); other texts split at their first space.
-    /// A text with neither stays on the top line alone.
-    public static func lines(_ text: String) -> (top: String, bottom: String) {
+    /// What stands inside the small calendar while something is still planned: a big part and a small raised part.
+    /// A time gives its hours big and its minutes small ("14:30" is "14" and "30"); a countdown gives its minutes
+    /// big and a small "m" ("40 min" is "40" and "m"). No text gives nothing: the calendar then shows today's date.
+    public static func inside(_ text: String) -> (big: String, small: String) {
         if let colon = text.firstIndex(of: ":") {
-            return (String(text[...colon]), String(text[text.index(after: colon)...]))
+            return (String(text[..<colon]), String(text[text.index(after: colon)...]))
         }
         if let space = text.firstIndex(of: " ") {
-            return (String(text[..<space]), String(text[text.index(after: space)...]))
+            return (String(text[..<space]), String(text[text.index(after: space)...].prefix(1)))
         }
         return (text, "")
     }
@@ -217,12 +218,6 @@ public enum BarPlace {
     public static let farLeft = 1000.0
     /// How long the item must be out of sight before it is moved back.
     public static let patience = 10.0
-
-    /// True when the bar has room for `extra` more points: every item to the left moves that far towards the notch,
-    /// and the leftmost one (at `leftmost`) must stay clear of it (`limit` = where the room right of the notch begins).
-    public static func hasRoom(leftmost: Double, limit: Double, extra: Double) -> Bool {
-        leftmost - extra >= limit + 2
-    }
 
     public static func needsRepair(saved: Double?, visible: Bool, unseenSeconds: Double) -> Bool {
         guard let saved, !visible else { return false }

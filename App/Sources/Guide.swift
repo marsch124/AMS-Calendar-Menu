@@ -17,7 +17,7 @@ struct Release: Identifiable {
 }
 
 enum SignKind {
-    case barCalendar, barCountdown, barTime, barDate, barPlain, barLit
+    case barCountdown, barTime, barDate, barPlain, barLit
     case todayCircle, pickedRing, redNumber, greyNumber, dots, weekNumber
     case colourBar, paleRow, inMinutes, greenLine, joinPill
     case headingToday, headingTomorrow, dayCard, sandFill, buttonFull
@@ -33,11 +33,11 @@ struct GuideSign: Identifiable {
 enum Guide {
     static let parts: [GuidePart] = [
         GuidePart(id: "bar", title: "The menu bar", picture: "guide-bar", lines: [
-            "The small calendar has three dots in its top bar and today's date number below.",
-            "A red top bar means something is still planned today.",
-            "Beside it, the text stands in two small lines: \"40\" over \"min\" in the last hour, the start time earlier, for example \"14:\" over \"30\".",
-            "A top bar in many colours means nothing more is planned today; then no text stands beside it.",
-            "When the menu bar is too full for the text, only the small calendar shows, with its red top bar.",
+            "The small calendar has three dots in its top bar and one number below.",
+            "A red top bar means something is still planned today; the number is the time it starts.",
+            "\"14\" with a small raised \"30\" means 14:30.",
+            "In the last hour it counts down: \"40\" with a small raised \"m\" means 40 minutes.",
+            "A top bar in many colours means nothing more is planned today; the number is today's date.",
             "A top bar without colour means the Mac has not allowed the calendars yet.",
             "Point at it to see the name, for example \"Dentist · 14:30 · in 40 min\"; right-click it for Settings and Quit.",
             "Drop a mail on it to make an event from it.",
@@ -120,11 +120,10 @@ enum Guide {
     ]
 
     static let signs: [GuideSign] = [
-        GuideSign(kind: .barCalendar, name: "Small calendar with a red top bar", meaning: "Something is still planned today; alone, without a text: the menu bar is too full for the text"),
-        GuideSign(kind: .barDate, name: "Small calendar with a mosaic top bar", meaning: "Nothing more is planned today; no text stands beside it"),
-        GuideSign(kind: .barPlain, name: "Small calendar without colour", meaning: "The Mac has not allowed the calendars yet"),
-        GuideSign(kind: .barCountdown, name: "Minutes in the menu bar, e.g. \"40\" over \"min\"", meaning: "Time until the next event, in its last hour; the text stands in two small lines"),
-        GuideSign(kind: .barTime, name: "A time in the menu bar, e.g. \"14:\" over \"30\"", meaning: "When the next event starts; the text stands in two small lines"),
+        GuideSign(kind: .barTime, name: "Red top bar and a time, e.g. 14 with a small raised 30", meaning: "Something is still planned today; the next event starts at 14:30"),
+        GuideSign(kind: .barCountdown, name: "Red top bar and minutes, e.g. 40 with a small raised m", meaning: "The next event starts in 40 minutes; shown in its last hour"),
+        GuideSign(kind: .barDate, name: "Mosaic top bar and a plain number", meaning: "Nothing more is planned today; the number is today's date"),
+        GuideSign(kind: .barPlain, name: "Small calendar without colour", meaning: "The Mac has not allowed the calendars yet; the number is today's date"),
         GuideSign(kind: .todayCircle, name: "Filled blue circle", meaning: "Today"),
         GuideSign(kind: .pickedRing, name: "Blue ring", meaning: "The day you picked"),
         GuideSign(kind: .redNumber, name: "Red number in the month", meaning: "A Sunday or a Swedish public holiday (not the red top bar of the menu bar)"),
@@ -145,6 +144,18 @@ enum Guide {
     ]
 
     static let whatsNew: [Release] = [
+        Release(version: "0.10 (14)", date: "8 Dec 2026", items: [
+            "Changed: the menu bar item takes less room. Before: while something was still planned today, a text stood beside the small calendar in two small lines (\"18:\" over \"00\", or \"40\" over \"min\"), and the item was 42 to 43 points wide. Now: nothing stands beside the small calendar any more, and the item is always 26 points wide, 16 to 17 points narrower than before with a text.",
+            "New: the time of the next event is now inside the small calendar. Before: the number inside was today's date. Now, with a red top bar (something with a time is still planned today), the number is the start time: the hours big and the minutes small and raised, for example \"18\" with a small raised \"00\", or \"14\" with a small raised \"30\" for 14:30. There is no colon.",
+            "New: in the last 60 minutes before the event starts, it counts down. Before: \"40\" over \"min\" beside the small calendar. Now: the minutes big and a small raised \"m\" inside it, for example \"40\" with a small raised \"m\". The hover text and the moment it switches from the time to the countdown (60 minutes or fewer) are the same as before.",
+            "Changed: today's date is no longer in the menu bar while something is still planned today. Before: the date number was always inside the small calendar. Now: you find it in the panel, at the top of Today's card, beside the word \"Today\".",
+            "Unchanged: with a mosaic top bar (nothing more planned today) the number inside is today's date, as before, in the same size and centred. With a top bar without colour (the Mac has not allowed the calendars yet) it is today's date too.",
+            "Changed: the number now has two meanings, told apart by the top bar and by its shape. A red top bar and a number with a small raised part is a time or minutes. A mosaic or plain top bar and a plain number is today's date.",
+            "Removed: the rule \"the menu bar is too full for the text\". Before: when there was no room, the text was left out and the small calendar stood alone with its red top bar, and for 10 minutes after the Mac hid the item only the small calendar showed. Now: there is no text beside the item, so it never gets wider and the rule is gone. A small calendar with a red top bar now has one meaning only: something is still planned today.",
+            "Unchanged: the safety net for a hidden item. If the Mac puts the item in the far-left group and it is out of sight for 10 seconds, the app puts it back to its starting place.",
+            "Changed: the guide part \"The menu bar\", the list of signs and the guide's picture show the number inside the small calendar. The sign list has four menu bar signs now, not five.",
+            "Unchanged: the words under the pointer (\"Dentist · 14:30 · in 40 min\", \"Dentist · 14:30\", \"Nothing more today\"), click and right-click, the panel, the add box, Change and Delete, the key, dropping a mail, marked text, the reminders before calls, Settings and the app icon."
+        ]),
         Release(version: "0.9.2 (13)", date: "2 Dec 2026", items: [
             "Changed: the Tomorrow part of the panel is quieter. Before: the word \"Tomorrow\" was purple and medium-bold, and its event names were white. Now: the word, the date and the event names are grey and in regular weight, so Today stands out.",
             "Unchanged: Today's card, a day you pick in the month, the menu bar, the add box, Change and Delete, the key, mails, marked text and the reminders."

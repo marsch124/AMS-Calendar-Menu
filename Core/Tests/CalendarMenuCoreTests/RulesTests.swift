@@ -127,15 +127,14 @@ final class RulesTests: XCTestCase {
         XCTAssertEqual(DayList.detailTime(birthday, calendar: calendar), "Mon 30 Nov \u{00B7} all day")
     }
 
-    func testTheBarTextInTwoLines() {
+    func testTheTimeInsideTheSmallCalendar() {
         let cases: [(String, String, String)] = [
-            ("14:30", "14:", "30"), ("09:05", "09:", "05"), ("40 min", "40", "min"), ("1 min", "1", "min"),
-            ("Mon 30", "Mon", "30"), ("Today", "Today", ""), ("", "", "")
+            ("14:30", "14", "30"), ("09:05", "09", "05"), ("40 min", "40", "m"), ("1 min", "1", "m"), ("", "", "")
         ]
-        for (text, top, bottom) in cases {
-            let lines = BarText.lines(text)
-            XCTAssertEqual(lines.top, top, text)
-            XCTAssertEqual(lines.bottom, bottom, text)
+        for (text, big, small) in cases {
+            let inside = BarText.inside(text)
+            XCTAssertEqual(inside.big, big, text)
+            XCTAssertEqual(inside.small, small, text)
         }
     }
 
@@ -144,13 +143,5 @@ final class RulesTests: XCTestCase {
         XCTAssertFalse(BarPlace.needsRepair(saved: 8250, visible: true, unseenSeconds: 60))
         XCTAssertFalse(BarPlace.needsRepair(saved: 8250, visible: false, unseenSeconds: 5))
         XCTAssertTrue(BarPlace.needsRepair(saved: 8250, visible: false, unseenSeconds: 10))
-        // A full bar: the text fits only when the leftmost icon can move that far and stay clear of the notch.
-        // The two small lines are 16 points wide (0.3's one big line was 53), so they fit where the big line did not.
-        XCTAssertFalse(BarPlace.hasRoom(leftmost: 791, limit: 751, extra: 53))
-        XCTAssertTrue(BarPlace.hasRoom(leftmost: 791, limit: 751, extra: 16))
-        XCTAssertTrue(BarPlace.hasRoom(leftmost: 833, limit: 751, extra: 53))
-        XCTAssertTrue(BarPlace.hasRoom(leftmost: 791, limit: 751, extra: 0))
-        // An item that is not in the bar yet counts its whole width: the small calendar (27) and the text (16).
-        XCTAssertFalse(BarPlace.hasRoom(leftmost: 791, limit: 751, extra: 27 + 16))
     }
 }

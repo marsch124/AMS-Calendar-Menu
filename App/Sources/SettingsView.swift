@@ -226,17 +226,15 @@ private struct SignSample: View {
 
     var body: some View {
         switch kind {
-        case .barCalendar:
-            Image(nsImage: BarArt.mark(day: 30, top: .planned, dark: scheme == .dark))
         case .barDate: Image(nsImage: BarArt.mark(day: 30, top: .free, dark: scheme == .dark))
         case .barPlain: Image(nsImage: BarArt.mark(day: 30, top: .plain, dark: scheme == .dark))
         case .barLit:
             // The Mac's own grey highlight behind the item, as while a mail is held over it.
-            Image(nsImage: BarArt.mark(day: 30, top: .planned, dark: scheme == .dark))
+            Image(nsImage: BarArt.mark(day: 30, top: .planned, inside: ("14", "30"), dark: scheme == .dark))
                 .padding(.horizontal, 4).padding(.vertical, 2)
                 .background(RoundedRectangle(cornerRadius: 4).fill(Color.primary.opacity(0.18)))
-        case .barCountdown: Image(nsImage: BarArt.stacked(top: "40", bottom: "min", dark: scheme == .dark))
-        case .barTime: Image(nsImage: BarArt.stacked(top: "14:", bottom: "30", dark: scheme == .dark))
+        case .barCountdown: Image(nsImage: BarArt.mark(day: 30, top: .planned, inside: ("40", "m"), dark: scheme == .dark))
+        case .barTime: Image(nsImage: BarArt.mark(day: 30, top: .planned, inside: ("14", "30"), dark: scheme == .dark))
         case .todayCircle:
             Text("30").font(.caption.weight(.semibold)).foregroundStyle(.white)
                 .frame(width: 22, height: 22).background(Circle().fill(Look.month))
